@@ -17,6 +17,7 @@ npm-debug.log*
 
 # Docker volumes & runtime storage
 data/
+backups/
 docker-volumes/
 absensi/
 tete/storage/

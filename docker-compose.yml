@@ -1,5 +1,11 @@
 name: umum_hrd
 
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   # ==========================================
   # 1. Portal SSO Next.js (Port 3000)
@@ -33,6 +39,7 @@ services:
       - "host.docker.internal:host-gateway"
     networks:
       - hrd-network
+    logging: *default-logging
 
   # ==========================================
   # 2. Presensi Next.js (Port 3001)
@@ -77,6 +84,7 @@ services:
       - "host.docker.internal:host-gateway"
     networks:
       - hrd-network
+    logging: *default-logging
 
   # ==========================================
   # 3. Kepegawaian Next.js (Port 3002)
@@ -113,6 +121,7 @@ services:
       - "host.docker.internal:host-gateway"
     networks:
       - hrd-network
+    logging: *default-logging
 
   # ==========================================
   # 4. TTE - Digital Signature Web (Port 3003)
@@ -155,6 +164,7 @@ services:
       - "host.docker.internal:host-gateway"
     networks:
       - hrd-network
+    logging: *default-logging
 
   # ==========================================
   # 5. TTE - BullMQ PDF Background Worker
@@ -176,6 +186,7 @@ services:
       - "host.docker.internal:host-gateway"
     networks:
       - hrd-network
+    logging: *default-logging
 
   # ==========================================
   # 6. Dashboard Hublang (PHP + Apache, Port 3004)
@@ -200,6 +211,7 @@ services:
       - "host.docker.internal:host-gateway"
     networks:
       - hrd-network
+    logging: *default-logging
 
   # =========================================================================
   # OPTIONAL: Container Database (Aktifkan dengan: docker compose --profile db-containers up -d)
@@ -220,6 +232,7 @@ services:
       - mysql_data:/var/lib/mysql
     networks:
       - hrd-network
+    logging: *default-logging
 
   postgres:
     image: postgres:16-alpine
@@ -236,6 +249,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
     networks:
       - hrd-network
+    logging: *default-logging
 
   redis:
     image: redis:7-alpine
@@ -246,6 +260,7 @@ services:
       - redis_data:/data
     networks:
       - hrd-network
+    logging: *default-logging
 
 networks:
   hrd-network:
