@@ -87,20 +87,18 @@ function startMasterKioskTimer() {
   const bar = document.getElementById('kioskProgressBar');
   if (bar) bar.style.width = '0%';
 
-  const stepAmount = (KIOSK_TICK_MS / SLIDE_DURATION_MS) * 100;
-
   progressInterval = setInterval(() => {
     if (!isAutoplayActive || !dashboardSwiper) return;
 
+    const stepAmount = (KIOSK_TICK_MS / SLIDE_DURATION_MS) * 100;
     currentProgress += stepAmount;
     if (bar) bar.style.width = `${Math.min(currentProgress, 100)}%`;
 
-    // Ketika durasi slide 15 detik tercapai, pindah ke slide berikutnya secara deterministik
+    // Ketika durasi slide tercapai, pindah ke slide berikutnya secara deterministik
     if (currentProgress >= 100) {
       currentProgress = 0;
       if (bar) bar.style.width = '0%';
 
-      // Modulo 7: 0 -> 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 0 (kembali ke slide pertama!)
       const nextSlide = (dashboardSwiper.activeIndex + 1) % TOTAL_SLIDES;
       dashboardSwiper.slideTo(nextSlide, 700);
     }
@@ -156,8 +154,8 @@ function updateSlideIndicator(swiper) {
   const totalSlidesEl = document.getElementById('totalSlidesNum');
   if (currentSlideEl && totalSlidesEl) {
     const activeIndex = (swiper.activeIndex || 0) + 1;
-    currentSlideEl.textContent = `0${activeIndex}`;
-    totalSlidesEl.textContent = `07`;
+    currentSlideEl.textContent = String(activeIndex).padStart(2, '0');
+    totalSlidesEl.textContent = String(TOTAL_SLIDES).padStart(2, '0');
   }
 }
 
@@ -1372,27 +1370,38 @@ function setupRekapEventListeners() {
 // ==========================================
 // 5. Floating Kiosk Controls & Shortcuts
 // ==========================================
-function setupKioskControls() {
-  const btnPlayPause = document.getElementById('btnToggleAutoplay');
+function setAutoplayState(active) {
   const iconPlay = document.getElementById('iconPlay');
   const iconPause = document.getElementById('iconPause');
+  isAutoplayActive = active;
+  if (active) {
+    if (iconPlay) iconPlay.classList.add('hidden');
+    if (iconPause) iconPause.classList.remove('hidden');
+    resetMasterKioskTimer();
+  } else {
+    if (iconPlay) iconPlay.classList.remove('hidden');
+    if (iconPause) iconPause.classList.add('hidden');
+  }
+}
+
+function setupKioskControls() {
+  const btnPlayPause = document.getElementById('btnToggleAutoplay');
 
   if (btnPlayPause) {
     btnPlayPause.addEventListener('click', () => {
       if (!dashboardSwiper) return;
-      if (isAutoplayActive) {
-        dashboardSwiper.autoplay.stop();
-        isAutoplayActive = false;
-        if (iconPlay) iconPlay.classList.remove('hidden');
-        if (iconPause) iconPause.classList.add('hidden');
-      } else {
-        dashboardSwiper.autoplay.start();
-        isAutoplayActive = true;
-        if (iconPlay) iconPlay.classList.add('hidden');
-        if (iconPause) iconPause.classList.remove('hidden');
-        startProgressBar();
-      }
+      setAutoplayState(!isAutoplayActive);
     });
+  }
+
+  // Auto-pause saat layar HP/tablet disentuh agar pengguna nyaman membaca & scroll
+  const swiperContainer = document.querySelector('.kiosk-swiper');
+  if (swiperContainer) {
+    swiperContainer.addEventListener('touchstart', () => {
+      if (window.innerWidth < 1024 && isAutoplayActive) {
+        setAutoplayState(false);
+      }
+    }, { passive: true });
   }
 
   const btnFullscreen = document.getElementById('btnToggleFullscreen');
