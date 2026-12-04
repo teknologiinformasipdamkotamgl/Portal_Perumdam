@@ -1,0 +1,44 @@
+{
+  "name": "presensi-nextjs",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "prisma:generate": "prisma generate && prisma generate --schema=prisma/schema_kep.prisma && prisma generate --schema=prisma/sso.prisma",
+    "postinstall": "npm run prisma:generate"
+  },
+  "dependencies": {
+    "@types/dagre": "^0.7.54",
+    "@vladmandic/face-api": "^1.7.15",
+    "@xyflow/react": "^12.11.3",
+    "bcryptjs": "^3.0.3",
+    "dagre": "^0.8.5",
+    "exceljs": "^4.4.0",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^1.31.0",
+    "next": "16.3.0",
+    "next-auth": "^4.24.15",
+    "qrcode": "^1.5.4",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-leaflet": "^5.0.0",
+    "react-organizational-chart": "^2.2.1"
+  },
+  "devDependencies": {
+    "@prisma/client": "^5.22.0",
+    "@tailwindcss/postcss": "^4",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/leaflet": "^1.9.22",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.0",
+    "prisma": "^5.22.0",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

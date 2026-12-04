@@ -1,0 +1,237 @@
+name: umum_hrd
+
+services:
+  # ==========================================
+  # 1. Portal SSO Next.js (Port 3000)
+  # ==========================================
+  portal-sso:
+    build:
+      context: ./portal-sso-nextjs
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_PORTAL_URL: ${NEXT_PUBLIC_PORTAL_URL:-http://localhost:3000}
+        NEXT_PUBLIC_PRESENSI_URL: ${NEXT_PUBLIC_PRESENSI_URL:-http://localhost:3001}
+        NEXT_PUBLIC_KEPEGAWAIAN_URL: ${NEXT_PUBLIC_KEPEGAWAIAN_URL:-http://localhost:3002}
+        NEXT_PUBLIC_TETE_URL: ${NEXT_PUBLIC_TETE_URL:-http://localhost:3003}
+    container_name: hrd-portal-sso
+    restart: unless-stopped
+    ports:
+      - "${PORTAL_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: "0.0.0.0"
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      NEXTAUTH_URL: ${NEXTAUTH_URL_PORTAL:-http://localhost:3000}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
+      NEXT_PUBLIC_PORTAL_URL: ${NEXT_PUBLIC_PORTAL_URL:-http://localhost:3000}
+      NEXT_PUBLIC_PRESENSI_URL: ${NEXT_PUBLIC_PRESENSI_URL:-http://localhost:3001}
+      NEXT_PUBLIC_KEPEGAWAIAN_URL: ${NEXT_PUBLIC_KEPEGAWAIAN_URL:-http://localhost:3002}
+      NEXT_PUBLIC_TETE_URL: ${NEXT_PUBLIC_TETE_URL:-http://localhost:3003}
+      DATABASE_URL: ${SSO_DATABASE_URL}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - hrd-network
+
+  # ==========================================
+  # 2. Presensi Next.js (Port 3001)
+  # ==========================================
+  presensi:
+    build:
+      context: ./presensi-nextjs
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_PORTAL_URL: ${NEXT_PUBLIC_PORTAL_URL:-http://localhost:3000}
+        NEXT_PUBLIC_PRESENSI_URL: ${NEXT_PUBLIC_PRESENSI_URL:-http://localhost:3001}
+        NEXT_PUBLIC_KEPEGAWAIAN_URL: ${NEXT_PUBLIC_KEPEGAWAIAN_URL:-http://localhost:3002}
+        NEXT_PUBLIC_TETE_URL: ${NEXT_PUBLIC_TETE_URL:-http://localhost:3003}
+        NEXT_PUBLIC_BASE_PATH: ${PRESENSI_BASE_PATH:-}
+    container_name: hrd-presensi
+    restart: unless-stopped
+    ports:
+      - "${PRESENSI_PORT:-3001}:3001"
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      HOSTNAME: "0.0.0.0"
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-}
+      NEXTAUTH_URL: ${NEXTAUTH_URL_PRESENSI:-http://localhost:3001}
+      PORTAL_URL: ${NEXT_PUBLIC_PORTAL_URL:-http://localhost:3000}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
+      TETE_API_URL: ${TETE_INTERNAL_URL:-http://tete-web:3003}
+      NEXT_PUBLIC_PORTAL_URL: ${NEXT_PUBLIC_PORTAL_URL:-http://localhost:3000}
+      NEXT_PUBLIC_PRESENSI_URL: ${NEXT_PUBLIC_PRESENSI_URL:-http://localhost:3001}
+      NEXT_PUBLIC_KEPEGAWAIAN_URL: ${NEXT_PUBLIC_KEPEGAWAIAN_URL:-http://localhost:3002}
+      NEXT_PUBLIC_TETE_URL: ${NEXT_PUBLIC_TETE_URL:-http://localhost:3003}
+      NEXT_PUBLIC_BASE_PATH: ${PRESENSI_BASE_PATH:-}
+      DATABASE_URL: ${DATABASE_URL}
+      KEPEGAWAIAN_DATABASE_URL: ${KEPEGAWAIAN_DATABASE_URL}
+      SSO_DATABASE_URL: ${SSO_DATABASE_URL}
+    volumes:
+      - presensi_foto:/app/public/foto
+      - presensi_foto_pegawai:/app/public/foto_pegawai
+      - presensi_uploads:/app/public/uploads
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - hrd-network
+
+  # ==========================================
+  # 3. Kepegawaian Next.js (Port 3002)
+  # ==========================================
+  kepegawaian:
+    build:
+      context: ./kepegawaian-nextjs
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_PORTAL_URL: ${NEXT_PUBLIC_PORTAL_URL:-http://localhost:3000}
+        NEXT_PUBLIC_PRESENSI_URL: ${NEXT_PUBLIC_PRESENSI_URL:-http://localhost:3001}
+        NEXT_PUBLIC_KEPEGAWAIAN_URL: ${NEXT_PUBLIC_KEPEGAWAIAN_URL:-http://localhost:3002}
+        NEXT_PUBLIC_TETE_URL: ${NEXT_PUBLIC_TETE_URL:-http://localhost:3003}
+        NEXT_PUBLIC_BASE_PATH: ${KEPEGAWAIAN_BASE_PATH:-}
+    container_name: hrd-kepegawaian
+    restart: unless-stopped
+    ports:
+      - "${KEPEGAWAIAN_PORT:-3002}:3002"
+    environment:
+      NODE_ENV: production
+      PORT: 3002
+      HOSTNAME: "0.0.0.0"
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      NEXTAUTH_URL: ${NEXTAUTH_URL_KEPEGAWAIAN:-http://localhost:3002}
+      PORTAL_URL: ${NEXT_PUBLIC_PORTAL_URL:-http://localhost:3000}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
+      NEXT_PUBLIC_PORTAL_URL: ${NEXT_PUBLIC_PORTAL_URL:-http://localhost:3000}
+      NEXT_PUBLIC_PRESENSI_URL: ${NEXT_PUBLIC_PRESENSI_URL:-http://localhost:3001}
+      NEXT_PUBLIC_KEPEGAWAIAN_URL: ${NEXT_PUBLIC_KEPEGAWAIAN_URL:-http://localhost:3002}
+      NEXT_PUBLIC_TETE_URL: ${NEXT_PUBLIC_TETE_URL:-http://localhost:3003}
+      NEXT_PUBLIC_BASE_PATH: ${KEPEGAWAIAN_BASE_PATH:-}
+      DATABASE_URL: ${KEPEGAWAIAN_DATABASE_URL}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - hrd-network
+
+  # ==========================================
+  # 4. TTE - Digital Signature Web (Port 3003)
+  # ==========================================
+  tete-web:
+    build:
+      context: ./tete
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_PORTAL_URL: ${NEXT_PUBLIC_PORTAL_URL:-http://localhost:3000}
+        NEXT_PUBLIC_PRESENSI_URL: ${NEXT_PUBLIC_PRESENSI_URL:-http://localhost:3001}
+        NEXT_PUBLIC_KEPEGAWAIAN_URL: ${NEXT_PUBLIC_KEPEGAWAIAN_URL:-http://localhost:3002}
+        NEXT_PUBLIC_TETE_URL: ${NEXT_PUBLIC_TETE_URL:-http://localhost:3003}
+        NEXT_PUBLIC_BASE_PATH: ${TETE_BASE_PATH:-}
+    container_name: hrd-tete-web
+    restart: unless-stopped
+    ports:
+      - "${TETE_PORT:-3003}:3003"
+    environment:
+      NODE_ENV: production
+      PORT: 3003
+      HOSTNAME: "0.0.0.0"
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-}
+      PORTAL_URL: ${NEXT_PUBLIC_PORTAL_URL:-http://localhost:3000}
+      APP_URL: ${TETE_APP_URL:-http://localhost:3003}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
+      PRESENSI_WEBHOOK_URL: ${PRESENSI_WEBHOOK_URL:-http://presensi:3001/api/internal/tte-webhook}
+      NEXT_PUBLIC_PORTAL_URL: ${NEXT_PUBLIC_PORTAL_URL:-http://localhost:3000}
+      NEXT_PUBLIC_PRESENSI_URL: ${NEXT_PUBLIC_PRESENSI_URL:-http://localhost:3001}
+      NEXT_PUBLIC_KEPEGAWAIAN_URL: ${NEXT_PUBLIC_KEPEGAWAIAN_URL:-http://localhost:3002}
+      NEXT_PUBLIC_TETE_URL: ${NEXT_PUBLIC_TETE_URL:-http://localhost:3003}
+      NEXT_PUBLIC_BASE_PATH: ${TETE_BASE_PATH:-}
+      DATABASE_URL: ${TETE_DATABASE_URL}
+      KEPEGAWAIAN_DATABASE_URL: ${KEPEGAWAIAN_DATABASE_URL}
+      REDIS_URL: ${TETE_REDIS_URL}
+    volumes:
+      - tete_storage:/app/storage
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - hrd-network
+
+  # ==========================================
+  # 5. TTE - BullMQ PDF Background Worker
+  # ==========================================
+  tete-worker:
+    build:
+      context: ./tete
+      dockerfile: Dockerfile
+    container_name: hrd-tete-worker
+    restart: unless-stopped
+    command: ["npm", "run", "worker"]
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${TETE_DATABASE_URL}
+      REDIS_URL: ${TETE_REDIS_URL}
+    volumes:
+      - tete_storage:/app/storage
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - hrd-network
+
+  # =========================================================================
+  # OPTIONAL: Container Database (Aktifkan dengan: docker compose --profile db-containers up -d)
+  # Menggunakan jaringan internal Docker agar tidak bentrok dengan MySQL host (port 3306).
+  # =========================================================================
+  mysql:
+    image: mysql:8.0
+    container_name: hrd-mysql
+    profiles: ["db-containers"]
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-xyz123}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-presensi}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - hrd-network
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: hrd-postgres
+    profiles: ["db-containers"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres123}
+      POSTGRES_DB: ${POSTGRES_DB:-digital_signature_db}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - hrd-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: hrd-redis
+    profiles: ["db-containers"]
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    networks:
+      - hrd-network
+
+networks:
+  hrd-network:
+    driver: bridge
+
+volumes:
+  presensi_foto:
+  presensi_foto_pegawai:
+  presensi_uploads:
+  tete_storage:
+  mysql_data:
+  postgres_data:
+  redis_data:

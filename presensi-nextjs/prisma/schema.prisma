@@ -1,0 +1,280 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model jadwal_satpam {
+  id         Int      @id @default(autoincrement())
+  id_pegawai Int
+  tanggal    DateTime @db.Date
+  shift      String   @db.VarChar(1)
+
+  @@unique([id_pegawai, tanggal], map: "unique_jadwal")
+}
+
+model jadwal_sumber {
+  id         Int      @id @default(autoincrement())
+  id_pegawai Int
+  tanggal    DateTime @db.Date
+  shift      String   @db.VarChar(1)
+
+  @@unique([id_pegawai, tanggal], map: "unique_jadwal")
+}
+
+model jam_kerja {
+  id                Int       @id @default(autoincrement())
+  jam_masuk_senin   DateTime? @db.Time(0)
+  jam_pulang_senin  DateTime? @db.Time(0)
+  jam_masuk_selasa  DateTime? @db.Time(0)
+  jam_pulang_selasa DateTime? @db.Time(0)
+  jam_masuk_rabu    DateTime? @db.Time(0)
+  jam_pulang_rabu   DateTime? @db.Time(0)
+  jam_masuk_kamis   DateTime? @db.Time(0)
+  jam_pulang_kamis  DateTime? @db.Time(0)
+  jam_masuk_jumat   DateTime? @db.Time(0)
+  jam_pulang_jumat  DateTime? @db.Time(0)
+  jam_masuk_sabtu   DateTime? @db.Time(0)
+  jam_pulang_sabtu  DateTime? @db.Time(0)
+}
+
+model lokasi_presensi {
+  id                Int       @id @default(autoincrement())
+  nama_lokasi       String?   @db.VarChar(255)
+  alamat_lokasi     String?   @db.VarChar(255)
+  tipe_lokasi       String?   @db.VarChar(255)
+  latitude          String?   @db.VarChar(255)
+  longitude         String?   @db.VarChar(255)
+  alun_lat          String?   @db.VarChar(255)
+  alun_long         String?   @db.VarChar(255)
+  radius            Int?
+  zona_waktu        String?   @default("WIB") @db.VarChar(4)
+  jam_masuk         DateTime? @db.Time(0)
+  jam_pulang        DateTime? @db.Time(0)
+  jam_masuk_senin   DateTime? @db.Time(0)
+  jam_pulang_senin  DateTime? @db.Time(0)
+  jam_masuk_selasa  DateTime? @db.Time(0)
+  jam_pulang_selasa DateTime? @db.Time(0)
+  jam_masuk_rabu    DateTime? @db.Time(0)
+  jam_pulang_rabu   DateTime? @db.Time(0)
+  jam_masuk_kamis   DateTime? @db.Time(0)
+  jam_pulang_kamis  DateTime? @db.Time(0)
+  jam_masuk_jumat   DateTime? @db.Time(0)
+  jam_pulang_jumat  DateTime? @db.Time(0)
+  jam_masuk_sabtu   DateTime? @db.Time(0)
+  jam_pulang_sabtu  DateTime? @db.Time(0)
+  jam_masuk_minggu  DateTime? @db.Time(0)
+  jam_pulang_minggu DateTime? @db.Time(0)
+  map               String?   @db.Text
+  is_deleted        Boolean   @default(false)
+}
+
+model tipe_jadwal {
+  id                Int              @id @default(autoincrement())
+  nama_tipe         String           @db.VarChar(50)
+  jenis_konfigurasi String?          @default("Kantor") @db.VarChar(50)
+  is_deleted        Boolean          @default(false)
+  jam_kerja_tipe    jam_kerja_tipe[]
+}
+
+model jam_kerja_tipe {
+  id              Int               @id @default(autoincrement())
+  id_tipe_jadwal  Int
+  tipe_hari       String            @db.VarChar(50)
+  jam_masuk       String            @db.VarChar(10)
+  jam_pulang      String            @db.VarChar(10)
+  is_shift        Boolean           @default(false)
+  tipe_jadwal     tipe_jadwal       @relation(fields: [id_tipe_jadwal], references: [id], onDelete: Cascade)
+  penugasan_shift penugasan_shift[]
+
+  @@index([id_tipe_jadwal], map: "jam_kerja_tipe_id_tipe_jadwal_fkey")
+}
+
+model penugasan_shift {
+  id                Int            @id @default(autoincrement())
+  id_pegawai        Int
+  id_jam_kerja_tipe Int
+  tanggal           DateTime       @db.Date
+  jam_kerja_tipe    jam_kerja_tipe @relation(fields: [id_jam_kerja_tipe], references: [id], onDelete: Cascade)
+
+  @@unique([id_pegawai, tanggal])
+  @@index([id_jam_kerja_tipe], map: "penugasan_shift_id_jam_kerja_tipe_fkey")
+}
+
+model presensi {
+  id                Int       @default(autoincrement())
+  id_pegawai        Int
+  tanggal_masuk     DateTime  @db.Date
+  jam_masuk         DateTime? @db.Time(0)
+  jam_masuk_kantor  DateTime? @db.Time(0)
+  foto_masuk        String?   @db.VarChar(255)
+  tanggal_keluar    DateTime? @db.Date
+  jam_keluar        DateTime? @db.Time(0)
+  jam_pulang_kantor DateTime? @db.Time(0)
+  foto_keluar       String?   @db.VarChar(255)
+  shift             String?   @default("") @db.VarChar(10)
+  keterangan        String?   @db.VarChar(20)
+  tanggal_absen     DateTime? @db.Date
+  jam_absen         DateTime? @db.Time(0)
+  is_lembur         Boolean   @default(false)
+
+  @@id([id, id_pegawai, tanggal_masuk])
+  @@index([id_pegawai], map: "presensi_id_pegawai_fkey")
+}
+
+model presensi_deleted {
+  id               Int       @id
+  id_pegawai       Int
+  tanggal_masuk    DateTime? @db.Date
+  jam_masuk        DateTime? @db.Time(0)
+  foto_masuk       String?   @db.VarChar(255)
+  latitude_masuk   String?   @db.VarChar(50)
+  longitude_masuk  String?   @db.VarChar(50)
+  tanggal_keluar   DateTime? @db.Date
+  jam_keluar       DateTime? @db.Time(0)
+  foto_keluar      String?   @db.VarChar(255)
+  latitude_keluar  String?   @db.VarChar(50)
+  longitude_keluar String?   @db.VarChar(50)
+  keterangan       String?   @db.VarChar(255)
+  jam_absen        DateTime? @db.Time(0)
+  shift            String?   @db.VarChar(10)
+  status_presensi  String?   @db.VarChar(50)
+  deleted_at       DateTime  @default(now()) @db.Timestamp(0)
+  deleted_by       Int?
+}
+
+model shift {
+  id       Int       @id @default(autoincrement())
+  masuk_a  DateTime? @db.Time(0)
+  pulang_a DateTime? @db.Time(0)
+  masuk_b  DateTime? @db.Time(0)
+  pulang_b DateTime? @db.Time(0)
+  masuk_c  DateTime? @db.Time(0)
+  pulang_c DateTime? @db.Time(0)
+  masuk_d  DateTime? @db.Time(0)
+  pulang_d DateTime? @db.Time(0)
+  masuk_e  DateTime? @db.Time(0)
+  pulang_e DateTime? @db.Time(0)
+  masuk_f  DateTime? @db.Time(0)
+  pulang_f DateTime? @db.Time(0)
+  masuk_g  DateTime? @db.Time(0)
+  pulang_g DateTime? @db.Time(0)
+  masuk_h  DateTime? @db.Time(0)
+  pulang_h DateTime? @db.Time(0)
+  masuk_i  DateTime? @db.Time(0)
+  pulang_i DateTime? @db.Time(0)
+}
+
+model absensi {
+  id            Int       @default(autoincrement())
+  id_pegawai    Int
+  tanggal_absen DateTime  @db.Date
+  jam_absen     DateTime? @db.Time(0)
+  keterangan    String?   @db.VarChar(20)
+  status        Bytes?    @db.Binary(1)
+  info          String?   @db.VarChar(255)
+
+  @@id([id, id_pegawai, tanggal_absen])
+  @@index([id_pegawai], map: "absensi_id_pegawai_fkey")
+}
+
+model users {
+  id         Int     @id @default(autoincrement())
+  id_pegawai Int?
+  username   String? @db.VarChar(50)
+  password   String? @db.VarChar(255)
+  status     String? @db.VarChar(50)
+  role       String? @db.VarChar(50)
+  ruang      String? @db.VarChar(2)
+
+  @@index([id_pegawai], map: "users_id_pegawai_fkey")
+}
+
+model event {
+  id         Int       @default(autoincrement())
+  id_pegawai Int
+  tanggal    DateTime  @db.Date
+  jam        DateTime? @db.Time(0)
+  foto       String?   @db.VarChar(255)
+
+  @@id([id, id_pegawai, tanggal])
+  @@index([id_pegawai], map: "event_id_pegawai_fkey")
+}
+
+model lembur {
+  id                 Int       @id @default(autoincrement())
+  id_pegawai         Int
+  id_pemberi_tugas   Int
+  tanggal            DateTime  @db.Date
+  jam_mulai          String    @db.VarChar(10)
+  jam_selesai        String    @db.VarChar(10)
+  jam_mulai_aktual   String?   @db.VarChar(10)
+  jam_selesai_aktual String?   @db.VarChar(10)
+  keterangan         String    @db.VarChar(255)
+  status             String    @default("ditugaskan") @db.VarChar(30)
+  petugas_scan       String?   @db.VarChar(100)
+  id_pengajuan       Int?
+  created_at         DateTime  @default(now())
+
+  @@index([id_pegawai])
+  @@index([id_pemberi_tugas])
+  @@index([tanggal])
+  @@index([id_pengajuan])
+}
+
+model pengajuan_lembur {
+  id                Int                     @id @default(autoincrement())
+  nomor_surat       String                  @unique @db.VarChar(100)
+  id_atasan         Int
+  periode_bulan     String                  @db.VarChar(7)
+  tanggal_pengajuan DateTime                @db.Date
+  catatan           String?                 @db.Text
+  total_sesi        Int                     @default(0)
+  total_menit       Int                     @default(0)
+  status            String                  @default("diajukan") @db.VarChar(30)
+  tte_document_id   String?                 @db.VarChar(100)
+  created_at        DateTime                @default(now())
+  updated_at        DateTime                @updatedAt
+  items             pengajuan_lembur_item[]
+
+  @@index([id_atasan])
+  @@index([periode_bulan])
+  @@index([status])
+}
+
+model pengajuan_lembur_item {
+  id           Int              @id @default(autoincrement())
+  id_pengajuan Int
+  id_lembur    Int
+  id_pegawai   Int
+  durasi_menit Int              @default(0)
+  created_at   DateTime         @default(now())
+  pengajuan    pengajuan_lembur @relation(fields: [id_pengajuan], references: [id], onDelete: Cascade)
+
+  @@index([id_pengajuan])
+  @@index([id_lembur])
+  @@index([id_pegawai])
+}
+
+model ijin {
+  id                Int       @id @default(autoincrement())
+  id_pegawai        Int
+  id_atasan         Int?
+  tanggal           DateTime  @db.Date
+  jam_keluar        String    @db.VarChar(10)
+  jam_masuk         String?   @db.VarChar(10)
+  jam_keluar_aktual String?   @db.VarChar(10)
+  jam_masuk_aktual  String?   @db.VarChar(10)
+  keterangan        String    @db.VarChar(255)
+  keperluan         String?   @db.VarChar(255)
+  status            String    @default("disetujui") @db.VarChar(30)
+  petugas_scan      String?   @db.VarChar(100)
+  created_at        DateTime  @default(now())
+
+  @@index([id_pegawai])
+  @@index([id_atasan])
+  @@index([tanggal])
+}

@@ -1,0 +1,118 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model users {
+  id                 Int                  @id @default(autoincrement())
+  id_pegawai         Int?
+  username           String?              @db.VarChar(50)
+  password           String?              @db.VarChar(255)
+  status             String?              @db.VarChar(50)
+  role               String?              @db.VarChar(50)
+  ruang              String?              @db.VarChar(2)
+  remember_me_tokens remember_me_tokens[]
+
+  @@index([id_pegawai], map: "FK_users_pegawai")
+}
+
+model remember_me_tokens {
+  id         Int      @id @default(autoincrement())
+  user_id    Int
+  token      String   @unique(map: "token") @db.VarChar(64)
+  expires_at DateTime @db.DateTime(0)
+  created_at DateTime @default(now()) @db.Timestamp(0)
+  users      users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "FK_remember_me_users")
+
+  @@index([user_id], map: "FK_remember_me_users")
+}
+
+model modules {
+  id                 Int                  @id @default(autoincrement())
+  nama_modul         String               @db.VarChar(100)
+  kode_modul         String               @unique @db.VarChar(50)
+  url                String               @db.VarChar(255)
+  icon               String?              @db.VarChar(50)
+  role_module_access role_module_access[]
+}
+
+model role_module_access {
+  id       Int     @id @default(autoincrement())
+  role     String  @db.VarChar(50)
+  id_modul Int
+  modules  modules @relation(fields: [id_modul], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "FK_role_module")
+
+  @@unique([role, id_modul], map: "UK_role_modul")
+  @@index([id_modul], map: "FK_role_module")
+}
+
+model roles {
+  id         Int      @id @default(autoincrement())
+  kode_role  String   @unique(map: "UK_kode_role") @db.VarChar(50)
+  nama_role  String   @db.VarChar(100)
+  deskripsi  String?  @db.VarChar(255)
+  created_at DateTime @default(now()) @db.Timestamp(0)
+}
+
+model user_passkeys {
+  id            Int      @id @default(autoincrement())
+  user_id       Int
+  credential_id String   @unique(map: "UK_passkey_cred_id") @db.VarChar(255)
+  public_key    Bytes
+  counter       BigInt   @default(0)
+  transports    String?  @db.VarChar(255)
+  device_name   String?  @db.VarChar(100)
+  created_at    DateTime @default(now()) @db.Timestamp(0)
+
+  @@index([user_id], map: "IDX_passkey_user")
+}
+
+model user_faces {
+  id              Int      @id @default(autoincrement())
+  user_id         Int      @unique(map: "UK_face_user")
+  descriptor_json String   @db.Text
+  updated_at      DateTime @default(now()) @updatedAt @db.Timestamp(0)
+}
+
+model lembur {
+  id                 Int       @id @default(autoincrement())
+  id_pegawai         Int
+  id_pemberi_tugas   Int
+  tanggal            DateTime  @db.Date
+  jam_mulai          String    @db.VarChar(10)
+  jam_selesai        String    @db.VarChar(10)
+  jam_mulai_aktual   String?   @db.VarChar(10)
+  jam_selesai_aktual String?   @db.VarChar(10)
+  keterangan         String    @db.VarChar(255)
+  status             String    @default("ditugaskan") @db.VarChar(30)
+  petugas_scan       String?   @db.VarChar(100)
+  created_at         DateTime  @default(now())
+
+  @@index([id_pegawai])
+  @@index([id_pemberi_tugas])
+  @@index([tanggal])
+}
+
+model ijin {
+  id                Int       @id @default(autoincrement())
+  id_pegawai        Int
+  id_atasan         Int?
+  tanggal           DateTime  @db.Date
+  jam_keluar        String    @db.VarChar(10)
+  jam_masuk         String?   @db.VarChar(10)
+  jam_keluar_aktual String?   @db.VarChar(10)
+  jam_masuk_aktual  String?   @db.VarChar(10)
+  keterangan        String    @db.VarChar(255)
+  keperluan         String?   @db.VarChar(255)
+  status            String    @default("disetujui") @db.VarChar(30)
+  petugas_scan      String?   @db.VarChar(100)
+  created_at        DateTime  @default(now())
+
+  @@index([id_pegawai])
+  @@index([id_atasan])
+  @@index([tanggal])
+}

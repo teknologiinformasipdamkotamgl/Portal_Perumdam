@@ -1,0 +1,24 @@
+# Environment & secrets
+.env
+.env.local
+.env*.local
+
+# Dependencies & Next.js build outputs
+**/node_modules/
+**/.next/
+**/out/
+**/dist/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+*.pem
+
+# Docker volumes & runtime storage
+data/
+docker-volumes/
+absensi/
+tete/storage/
+presensi-nextjs/public/foto/
+presensi-nextjs/public/uploads/

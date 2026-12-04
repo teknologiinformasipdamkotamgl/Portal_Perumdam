@@ -1,0 +1,109 @@
+name: Deploy Portal Perumdam
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      deploy_all:
+        description: "Build & restart semua service"
+        required: false
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, linux, x64]
+    concurrency:
+      group: portal-perumdam-deploy
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Detect changed services
+        id: changes
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.deploy_all }}" = "true" ]; then
+            echo "portal=true" >> "$GITHUB_OUTPUT"
+            echo "presensi=true" >> "$GITHUB_OUTPUT"
+            echo "kepegawaian=true" >> "$GITHUB_OUTPUT"
+            echo "tete=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo "ALL")
+          echo "Changed files:"
+          echo "$CHANGED"
+
+          if echo "$CHANGED" | grep -qE '^(ALL|docker-compose\.yml)$'; then
+            echo "portal=true" >> "$GITHUB_OUTPUT"
+            echo "presensi=true" >> "$GITHUB_OUTPUT"
+            echo "kepegawaian=true" >> "$GITHUB_OUTPUT"
+            echo "tete=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "$CHANGED" | grep -q '^portal-sso-nextjs/' && echo "portal=true" >> "$GITHUB_OUTPUT" || echo "portal=false" >> "$GITHUB_OUTPUT"
+          echo "$CHANGED" | grep -q '^presensi-nextjs/' && echo "presensi=true" >> "$GITHUB_OUTPUT" || echo "presensi=false" >> "$GITHUB_OUTPUT"
+          echo "$CHANGED" | grep -q '^kepegawaian-nextjs/' && echo "kepegawaian=true" >> "$GITHUB_OUTPUT" || echo "kepegawaian=false" >> "$GITHUB_OUTPUT"
+          echo "$CHANGED" | grep -q '^tete/' && echo "tete=true" >> "$GITHUB_OUTPUT" || echo "tete=false" >> "$GITHUB_OUTPUT"
+
+      - name: Sync repository to /home/developer/Portal_Perumdam
+        run: |
+          mkdir -p /home/developer/Portal_Perumdam
+          rsync -av --delete \
+            --exclude '.git' \
+            --exclude '.env' \
+            --exclude 'actions-runner' \
+            --exclude 'node_modules' \
+            --exclude '.next' \
+            --exclude 'tete/storage' \
+            --exclude 'presensi-nextjs/public/foto' \
+            --exclude 'presensi-nextjs/public/foto_pegawai' \
+            --exclude 'presensi-nextjs/public/uploads' \
+            "${GITHUB_WORKSPACE}/" /home/developer/Portal_Perumdam/
+
+      - name: Build and restart changed services
+        run: |
+          cd /home/developer/Portal_Perumdam
+          SERVICES=""
+
+          if [ "${{ steps.changes.outputs.portal }}" = "true" ]; then
+            docker compose build portal-sso
+            SERVICES="$SERVICES portal-sso"
+          fi
+
+          if [ "${{ steps.changes.outputs.presensi }}" = "true" ]; then
+            docker compose build presensi
+            SERVICES="$SERVICES presensi"
+          fi
+
+          if [ "${{ steps.changes.outputs.kepegawaian }}" = "true" ]; then
+            docker compose build kepegawaian
+            SERVICES="$SERVICES kepegawaian"
+          fi
+
+          if [ "${{ steps.changes.outputs.tete }}" = "true" ]; then
+            docker compose build tete-web
+            SERVICES="$SERVICES tete-web tete-worker"
+          fi
+
+          if [ -n "$SERVICES" ]; then
+            echo "Deploying services:$SERVICES"
+            docker compose --profile db-containers up -d --force-recreate $SERVICES
+          else
+            echo "Tidak ada perubahan pada service aplikasi."
+          fi
+
+      - name: Verify running containers
+        run: |
+          sleep 3
+          docker compose -f /home/developer/Portal_Perumdam/docker-compose.yml --profile db-containers ps

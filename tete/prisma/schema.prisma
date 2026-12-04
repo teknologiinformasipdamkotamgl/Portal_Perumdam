@@ -1,0 +1,144 @@
+// Prisma Schema for Sequential Digital Signature Web App
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STAFF
+  UNIT_HEAD
+  ASST_MANAGER
+  MANAGER
+  DIRECTOR
+  ADMIN
+}
+
+enum DocumentStatus {
+  DRAFT
+  IN_PROGRESS
+  COMPLETED
+  REJECTED
+}
+
+enum SignerStatus {
+  WAITING
+  READY
+  SIGNED
+  REJECTED
+}
+
+enum FieldType {
+  SIGNATURE
+  INITIAL
+  DATE
+  TEXT
+}
+
+model User {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  name              String
+  password          String    @default("$2a$10$wO082Fm7N2sF4zM8bYl13Oi0cT.cQ3q4Jz3L2Wp8N5J7cK3mK")
+  role              Role      @default(STAFF)
+  department        String?
+  isActive          Boolean   @default(true)
+  resetToken        String?
+  resetTokenExpires DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  // Relasi
+  signers   DocumentSigner[]
+  auditLogs AuditLog[]
+
+  @@map("users")
+}
+
+model Document {
+  id               String         @id @default(cuid())
+  title            String
+  fileOriginalPath String
+  fileCurrentPath  String?
+  fileFinalPath    String?
+  sha256Original   String
+  sha256Final      String?
+  status           DocumentStatus @default(DRAFT)
+  currentStep      Int            @default(1)
+  rejectionReason  String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  // Relasi
+  signers         DocumentSigner[]
+  signatureFields SignatureField[]
+  auditLogs       AuditLog[]
+
+  @@map("documents")
+}
+
+model DocumentSigner {
+  id           String       @id @default(cuid())
+  documentId   String
+  userId       String
+  signOrder    Int
+  status       SignerStatus @default(WAITING)
+  signedAt     DateTime?
+  ipAddress    String?
+  userAgent    String?
+  signatureImg String?      @db.Text
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  // Relasi
+  document        Document         @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  user            User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  signatureFields SignatureField[]
+
+  // Constraints: unique compound pada [documentId, signOrder] dan [documentId, userId]
+  @@unique([documentId, signOrder])
+  @@unique([documentId, userId])
+  @@map("document_signers")
+}
+
+model SignatureField {
+  id         String    @id @default(cuid())
+  documentId String
+  signerId   String
+  pageNumber Int
+  posX       Float // Persentase posisi X (0.0 - 100.0)
+  posY       Float // Persentase posisi Y (0.0 - 100.0)
+  width      Float // Persentase lebar (0.0 - 100.0)
+  height     Float // Persentase tinggi (0.0 - 100.0)
+  type       FieldType @default(SIGNATURE)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  // Relasi
+  document Document       @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  signer   DocumentSigner @relation(fields: [signerId], references: [id], onDelete: Cascade)
+
+  @@map("signature_fields")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  documentId String
+  actorId    String?
+  action     String
+  metadata   Json?    @db.JsonB
+  createdAt  DateTime @default(now())
+
+  // Relasi
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  actor    User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([documentId])
+  @@index([actorId])
+  @@map("audit_logs")
+}
+
