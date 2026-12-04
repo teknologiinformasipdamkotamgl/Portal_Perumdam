@@ -157,6 +157,28 @@ services:
       - hrd-network
 
   # ==========================================
+  # 6. Dashboard Hublang (PHP + Apache, Port 3004)
+  # ==========================================
+  dashboard-hublang:
+    build:
+      context: ./dashboard_hublang
+      dockerfile: Dockerfile
+    container_name: hrd-dashboard-hublang
+    restart: unless-stopped
+    ports:
+      - "${HUBLANG_PORT:-3004}:80"
+    environment:
+      DB_HOST: ${HUBLANG_DB_HOST:-host.docker.internal}
+      DB_PORT: ${HUBLANG_DB_PORT:-3306}
+      DB_NAME: ${HUBLANG_DB_NAME:-simpadu}
+      DB_USER: ${HUBLANG_DB_USER:-root}
+      DB_PASS: ${HUBLANG_DB_PASS:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - hrd-network
+
+  # ==========================================
   # 5. TTE - BullMQ PDF Background Worker
   # ==========================================
   tete-worker:
@@ -172,6 +194,28 @@ services:
       REDIS_URL: ${TETE_REDIS_URL}
     volumes:
       - tete_storage:/app/storage
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - hrd-network
+
+  # ==========================================
+  # 6. Dashboard Hublang (PHP + Apache, Port 3004)
+  # ==========================================
+  dashboard-hublang:
+    build:
+      context: ./dashboard_hublang
+      dockerfile: Dockerfile
+    container_name: hrd-dashboard-hublang
+    restart: unless-stopped
+    ports:
+      - "${HUBLANG_PORT:-3004}:80"
+    environment:
+      DB_HOST: ${HUBLANG_DB_HOST:-host.docker.internal}
+      DB_PORT: ${HUBLANG_DB_PORT:-3306}
+      DB_NAME: ${HUBLANG_DB_NAME:-simpadu}
+      DB_USER: ${HUBLANG_DB_USER:-root}
+      DB_PASS: ${HUBLANG_DB_PASS:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     networks:

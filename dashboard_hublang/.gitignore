@@ -1,0 +1,10 @@
+# Environments & local credentials
+api/config/.env
+
+# Temporary logs & scratch
+.agent/
+*.log
+scratch/
+~$*
+*.xlsx
+

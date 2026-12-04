@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="assets/img/logo_pdam.png">`n  <title>Daftar Rekening Ditagih Per Golongan - Perumda Air Minum Kota Magelang</title>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS via Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom CSS Kiosk -->
+  <link rel="stylesheet" href="assets/css/custom.css">
+  
+  <style>
+    /* Styling Tabel Sesuai Format Spreadsheet Hublang */
+    .table-tagihan th {
+      background-color: #2b5cb3;
+      color: #ffffff;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 10px 8px;
+    }
+    .table-tagihan td {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 8px 10px;
+    }
+    .table-tagihan tbody tr:nth-child(even) {
+      background-color: rgba(30, 41, 59, 0.7);
+    }
+    .table-tagihan tbody tr:nth-child(odd) {
+      background-color: rgba(15, 23, 42, 0.85);
+    }
+    .table-tagihan tbody tr:hover {
+      background-color: rgba(59, 130, 246, 0.15);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-blue-600 selection:text-white min-h-screen flex flex-col p-3 sm:p-5 lg:p-6">
+
+  <!-- ======================================================== -->
+  <!-- 1. TOP NAVIGATION BAR                                    -->
+  <!-- ======================================================== -->
+  <header class="max-w-[1920px] w-full mx-auto flex items-center justify-between pb-4 mb-4 border-b border-slate-800/80">
+    <!-- Breadcrumbs / Quick Links -->
+    <div class="flex items-center space-x-2 sm:space-x-2.5 overflow-x-auto">
+      <a href="index.html" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 transition-all text-xs font-semibold shadow-sm whitespace-nowrap">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        <span>Dashboard</span>
+      </a>
+
+      <a href="pelanggan.html" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 transition-all text-xs font-semibold shadow-sm whitespace-nowrap">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        <span>Pelanggan Aktif</span>
+      </a>
+
+      <a href="pasang_baru.html" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 transition-all text-xs font-semibold shadow-sm whitespace-nowrap">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>Pasang Baru</span>
+      </a>
+
+      <a href="tutup_total.html" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 transition-all text-xs font-semibold shadow-sm whitespace-nowrap">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+        </svg>
+        <span>Tutup Total</span>
+      </a>
+
+      <a href="pembacaan_meter.html" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 transition-all text-xs font-semibold shadow-sm whitespace-nowrap">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Baca Meter</span>
+      </a>
+
+      <span class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-indigo-600/20 text-indigo-400 border border-indigo-500/40 text-xs font-semibold shadow-sm whitespace-nowrap">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        </svg>
+        <span>Rekening Golongan</span>
+      </span>
+
+      <a href="rekening_kelurahan.html" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 transition-all text-xs font-semibold shadow-sm whitespace-nowrap">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+        </svg>
+        <span>Rekening Kel</span>
+      </a>
+
+      <a href="drd_anggaran.html" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-emerald-400 hover:text-white border border-emerald-500/40 transition-all text-xs font-semibold shadow-sm whitespace-nowrap">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        <span>DRD vs Anggaran</span>
+      </a>
+    </div>
+
+    <!-- Center Status Badge -->
+    <div class="hidden lg:flex items-center space-x-3">
+      <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-700/80 shadow-inner">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-live"></span>
+        <span class="text-xs font-semibold text-emerald-400">SIMPADU LIVE</span>
+      </div>
+      <span class="text-xs font-medium text-slate-400">Perumda Air Minum Kota Magelang</span>
+    </div>
+
+    <!-- Right Controls: Period Selector & Clock -->
+    <div class="flex items-center space-x-2.5 sm:space-x-3">
+      <!-- Selector Periode -->
+      <div class="flex items-center space-x-1.5 bg-slate-900 border border-slate-700/80 px-2.5 py-1 rounded-xl">
+        <label for="selectPeriode" class="text-xs text-slate-400 font-medium">Periode:</label>
+        <select id="selectPeriode" class="bg-transparent text-xs font-bold text-cyan-400 focus:outline-none cursor-pointer">
+          <option value="202608" class="bg-slate-900 text-white">202608 (AGUSTUS 2026)</option>
+        </select>
+      </div>
+
+      <!-- Live Clock -->
+      <div id="liveClock" class="hidden sm:inline-flex text-xs font-mono font-bold text-cyan-400 bg-slate-900 px-3 py-1 rounded-xl border border-slate-800">
+        00:00:00 WIB
+      </div>
+
+      <!-- Export CSV -->
+      <button id="btnExportCsv" title="Unduh CSV" class="p-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 transition-all text-xs font-semibold flex items-center space-x-1">
+        <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span class="hidden md:inline">Export</span>
+      </button>
+
+      <!-- Fullscreen Button -->
+      <button id="btnFullscreen" title="Layar Penuh" class="w-8 h-8 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center transition-all border border-slate-700/80">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================== -->
+  <!-- 2. MAIN REPORT CONTAINER                                 -->
+  <!-- ======================================================== -->
+  <main class="max-w-[1920px] w-full mx-auto space-y-6 flex-1 flex flex-col justify-start">
+
+    <!-- Header Judul Laporan -->
+    <div class="text-center space-y-1">
+      <h1 class="text-xl sm:text-2xl lg:text-3xl font-black tracking-wider text-white uppercase" id="reportTitle">
+        DAFTAR REKENING DITAGIH PER GOLONGAN PELANGGAN
+      </h1>
+      <h2 class="text-sm sm:text-base lg:text-lg font-bold tracking-wide text-slate-300 uppercase">
+        REKAPITULASI TAGIHAN AIR & NON AIR
+      </h2>
+      <h3 class="text-xs sm:text-sm lg:text-base font-extrabold tracking-widest text-cyan-400 uppercase pt-0.5" id="reportPeriodTitle">
+        PERIODE BACAAN AGUSTUS 2026
+      </h3>
+    </div>
+
+    <!-- 3. KPI Summary 4 Cards (Grid 4 Kolom) -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <!-- KPI 1: Total Pelanggan Ditagih -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold tracking-wider text-slate-400 uppercase block">PELANGGAN DITAGIH</span>
+          <div class="text-xl sm:text-3xl font-black text-white font-mono mt-1" id="kpiJmlPelanggan">0</div>
+          <span class="text-[10px] text-slate-500 font-medium">Rekening Aktif & Tutup Sementara</span>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- KPI 2: Total Volume Tagihan -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold tracking-wider text-cyan-400 uppercase block">TOTAL VOLUME AIR</span>
+          <div class="text-xl sm:text-3xl font-black text-cyan-400 font-mono mt-1" id="kpiVolTag">0 m³</div>
+          <span class="text-[10px] text-cyan-500/80 font-medium">Volume Pemakaian Ditagih</span>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- KPI 3: Rekening Air (RK) -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold tracking-wider text-emerald-400 uppercase block">REKENING AIR (RK)</span>
+          <div class="text-lg sm:text-2xl font-black text-emerald-400 font-mono mt-1" id="kpiRk">Rp 0</div>
+          <span class="text-[10px] text-emerald-500/80 font-medium">Air + Adm + Pemel + Materai</span>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- KPI 4: Total Biaya Tagihan Keseluruhan -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold tracking-wider text-amber-400 uppercase block">TOTAL BIAYA TAGIHAN</span>
+          <div class="text-lg sm:text-2xl font-black text-amber-400 font-mono mt-1" id="kpiTotalBiaya">Rp 0</div>
+          <span class="text-[10px] text-amber-500/80 font-medium">Rekening Air + Tagihan Non Air</span>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 8h6m-5 0a3 3 0 110 6H9l3 3m-3-6h6m6 1a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. TABEL UTAMA REKENING DITAGIH PER GOLONGAN -->
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-5 shadow-2xl space-y-3">
+      
+      <!-- Table Filter Bar -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5">
+        <div class="text-xs text-slate-400 font-medium">
+          Menampilkan <span id="labelRowCount" class="font-bold text-white">0</span> Golongan Tarif Pelanggan
+        </div>
+        <div class="relative w-full sm:w-72">
+          <input type="text" id="inputSearch" placeholder="Cari kode atau golongan..." class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+          <svg class="w-3.5 h-3.5 text-slate-500 absolute right-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Table Wrapper -->
+      <div class="overflow-x-auto rounded-xl border border-slate-800">
+        <table class="w-full text-xs text-left table-tagihan">
+          <thead>
+            <tr>
+              <th scope="col" class="text-center w-14">KODE</th>
+              <th scope="col" class="w-56">GOLONGAN PELANGGAN</th>
+              <th scope="col" class="text-center w-24">JML PLG</th>
+              <th scope="col" class="text-right w-24">VOL (M³)</th>
+              <th scope="col" class="text-right w-28">BIAYA AIR</th>
+              <th scope="col" class="text-right w-24">ADMIN</th>
+              <th scope="col" class="text-right w-24">PEMEL</th>
+              <th scope="col" class="text-right w-20">MATERAI</th>
+              <th scope="col" class="text-right w-32 bg-blue-700/70">RK (RP)</th>
+              <th scope="col" class="text-right w-24">NON AIR</th>
+              <th scope="col" class="text-right w-36 bg-blue-800/80">TOTAL BIAYA (RP)</th>
+            </tr>
+          </thead>
+          <tbody id="tableBodyTagihan">
+            <tr>
+              <td colspan="11" class="text-center py-10 text-slate-400">
+                <svg class="animate-spin h-6 w-6 text-cyan-400 mx-auto mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                </svg>
+                Memuat data rekening tagihan per golongan...
+              </td>
+            </tr>
+          </tbody>
+          <tfoot id="tableFootTagihan" class="bg-blue-950 text-white font-extrabold border-t-2 border-cyan-400">
+            <tr>
+              <td class="text-center font-bold tracking-wider py-3">TOTAL</td>
+              <td class="tracking-wider uppercase font-bold text-cyan-300 py-3">TOTAL KESELURUHAN</td>
+              <td id="footJmlPlg" class="text-center font-mono font-bold py-3">-</td>
+              <td id="footVolTag" class="text-right font-mono font-bold py-3">-</td>
+              <td id="footAir" class="text-right font-mono font-bold py-3">-</td>
+              <td id="footAdmin" class="text-right font-mono font-bold py-3">-</td>
+              <td id="footPemel" class="text-right font-mono font-bold py-3">-</td>
+              <td id="footMaterai" class="text-right font-mono font-bold py-3">-</td>
+              <td id="footRk" class="text-right font-mono font-bold text-emerald-300 py-3 bg-blue-900/60">-</td>
+              <td id="footNonAir" class="text-right font-mono font-bold py-3">-</td>
+              <td id="footTotalBiaya" class="text-right font-mono font-black text-amber-300 py-3 bg-blue-900/80 text-sm">-</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Scripts -->
+  <script>
+    let currentPeriode = '202608';
+    let rawResponse = null;
+
+    function updateClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const el = document.getElementById('liveClock');
+      if (el) el.textContent = `${hours}:${minutes}:${seconds} WIB`;
+    }
+
+    function formatNumber(num) {
+      if (num === null || num === undefined || isNaN(num)) return '0';
+      return Number(num).toLocaleString('id-ID');
+    }
+
+    function formatRupiah(num) {
+      if (num === null || num === undefined || isNaN(num)) return 'Rp 0';
+      return 'Rp ' + Number(num).toLocaleString('id-ID');
+    }
+
+    async function loadData(periode = '') {
+      try {
+        let url = 'api/get_rekening_golongan.php';
+        if (periode) {
+          url += `?periode=${encodeURIComponent(periode)}`;
+        }
+
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+        const data = await res.json();
+        rawResponse = data;
+
+        currentPeriode = data.periode || '202608';
+
+        // Update Header Titles
+        document.getElementById('reportTitle').textContent = data.title || 'DAFTAR REKENING DITAGIH PER GOLONGAN PELANGGAN';
+        document.getElementById('reportPeriodTitle').textContent = data.period_title || `PERIODE BACAAN ${data.periode_label || currentPeriode}`;
+
+        // Populate Period Selector
+        populatePeriodSelector(data.available_periods, currentPeriode);
+
+        // Update KPI Cards
+        updateKPI(data.total_row);
+
+        // Render Table
+        renderTable(data.rows, data.total_row);
+
+      } catch (err) {
+        console.error('Gagal memuat data rekening golongan:', err);
+      }
+    }
+
+    function populatePeriodSelector(periods, selected) {
+      const sel = document.getElementById('selectPeriode');
+      if (!sel || sel.dataset.populated === 'true' || !periods || !periods.length) return;
+
+      sel.innerHTML = '';
+      periods.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p;
+        
+        let label = p;
+        if (p.length === 6) {
+          const bulanList = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
+          const thn = p.substring(0, 4);
+          const blnIdx = parseInt(p.substring(4, 6), 10) - 1;
+          const namaBln = bulanList[blnIdx] || p.substring(4, 6);
+          label = `${p} (${namaBln} ${thn})`;
+        }
+
+        opt.textContent = label;
+        opt.className = 'bg-slate-900 text-white';
+        if (p === selected) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.dataset.populated = 'true';
+    }
+
+    function updateKPI(total) {
+      if (!total) return;
+      document.getElementById('kpiJmlPelanggan').textContent = formatNumber(total.JML_PELANGGAN);
+      document.getElementById('kpiVolTag').textContent = `${formatNumber(total.JML_VOLTAG)} m³`;
+      document.getElementById('kpiRk').textContent = formatRupiah(total.RK);
+      document.getElementById('kpiTotalBiaya').textContent = formatRupiah(total.TOTAL_BIAYA);
+    }
+
+    function renderTable(rows, totalRow) {
+      const tbody = document.getElementById('tableBodyTagihan');
+      if (!tbody) return;
+
+      if (!rows || !rows.length) {
+        tbody.innerHTML = `<tr><td colspan="11" class="text-center py-8 text-slate-500">Tidak ada data tagihan untuk periode ini.</td></tr>`;
+        return;
+      }
+
+      document.getElementById('labelRowCount').textContent = rows.length;
+
+      let html = '';
+      rows.forEach(r => {
+        html += `
+          <tr data-search="${escapeHtml((r.STGOL_ID + ' ' + r.NAMA_GOLONGAN).toLowerCase())}">
+            <td class="text-center font-mono font-bold text-cyan-300">${escapeHtml(r.STGOL_ID)}</td>
+            <td class="font-semibold text-slate-100">${escapeHtml(r.NAMA_GOLONGAN)}</td>
+            <td class="text-center font-mono text-slate-200">${formatNumber(r.JML_PELANGGAN)}</td>
+            <td class="text-right font-mono text-cyan-300 font-semibold">${formatNumber(r.JML_VOLTAG)}</td>
+            <td class="text-right font-mono text-slate-200">${formatNumber(r.AIR)}</td>
+            <td class="text-right font-mono text-slate-400">${formatNumber(r.ADMIN)}</td>
+            <td class="text-right font-mono text-slate-400">${formatNumber(r.PEMEL)}</td>
+            <td class="text-right font-mono text-slate-400">${formatNumber(r.MATERAI)}</td>
+            <td class="text-right font-mono text-emerald-400 font-bold bg-blue-950/30">${formatNumber(r.RK)}</td>
+            <td class="text-right font-mono text-slate-400">${formatNumber(r.NON_AIR)}</td>
+            <td class="text-right font-mono font-bold text-amber-300 bg-blue-950/50">${formatNumber(r.TOTAL_BIAYA)}</td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+
+      // Update Footer Baris Total
+      if (totalRow) {
+        document.getElementById('footJmlPlg').textContent = formatNumber(totalRow.JML_PELANGGAN);
+        document.getElementById('footVolTag').textContent = formatNumber(totalRow.JML_VOLTAG);
+        document.getElementById('footAir').textContent = formatNumber(totalRow.AIR);
+        document.getElementById('footAdmin').textContent = formatNumber(totalRow.ADMIN);
+        document.getElementById('footPemel').textContent = formatNumber(totalRow.PEMEL);
+        document.getElementById('footMaterai').textContent = formatNumber(totalRow.MATERAI);
+        document.getElementById('footRk').textContent = formatNumber(totalRow.RK);
+        document.getElementById('footNonAir').textContent = formatNumber(totalRow.NON_AIR);
+        document.getElementById('footTotalBiaya').textContent = formatNumber(totalRow.TOTAL_BIAYA);
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '-';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Filter Search Golongan
+    document.getElementById('inputSearch').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      const rows = document.querySelectorAll('#tableBodyTagihan tr');
+      rows.forEach(tr => {
+        const text = tr.dataset.search || '';
+        if (!q || text.includes(q)) {
+          tr.style.display = '';
+        } else {
+          tr.style.display = 'none';
+        }
+      });
+    });
+
+    // Event Listener Ganti Periode
+    document.getElementById('selectPeriode').addEventListener('change', (e) => {
+      loadData(e.target.value);
+    });
+
+    // Fullscreen Toggle
+    document.getElementById('btnFullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    });
+
+    // Export CSV
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      if (!rawResponse || !rawResponse.rows) return;
+      let csv = 'PERIODE,KODE_GOLONGAN,NAMA_GOLONGAN,JML_PELANGGAN,VOL_TAGIHAN_M3,BIAYA_AIR,ADMINISTRASI,PEMELIHARAAN,MATERAI,RK,NON_AIR,TOTAL_BIAYA\n';
+      rawResponse.rows.forEach(r => {
+        csv += `"${r.PERIODE}","${r.STGOL_ID}","${r.NAMA_GOLONGAN}",${r.JML_PELANGGAN},${r.JML_VOLTAG},${r.AIR},${r.ADMIN},${r.PEMEL},${r.MATERAI},${r.RK},${r.NON_AIR},${r.TOTAL_BIAYA}\n`;
+      });
+      const t = rawResponse.total_row;
+      if (t) {
+        csv += `"${t.PERIODE}","TOTAL","TOTAL KESELURUHAN",${t.JML_PELANGGAN},${t.JML_VOLTAG},${t.AIR},${t.ADMIN},${t.PEMEL},${t.MATERAI},${t.RK},${t.NON_AIR},${t.TOTAL_BIAYA}\n`;
+      }
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `rekap_rekening_golongan_${currentPeriode}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateClock();
+      setInterval(updateClock, 1000);
+      loadData('');
+    });
+  </script>
+
+</body>
+</html>
+
+

@@ -1,0 +1,370 @@
+/* Custom Styles for Dashboard Kiosk & Mobile Hublang */
+
+@layer utilities {
+  /* Scrollbar Kiosk & Mobile Minimalis */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.6);
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(51, 65, 85, 0.8);
+    border-radius: 9999px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, 1);
+  }
+}
+
+/* Swiper Kiosk Tweaks */
+.swiper {
+  width: 100%;
+  height: 100%;
+}
+
+.swiper-slide {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+/* Kiosk Progress Bar */
+.kiosk-progress-container {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  background-color: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.kiosk-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #3b82f6, #06b6d4, #10b981);
+  transition: width 0.1s linear;
+}
+
+/* Glassmorphism Cards */
+.glass-card {
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-card-interactive {
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.glass-card-interactive:hover {
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+/* Pulse animation for live indicators */
+@keyframes pulse-live {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(1.15);
+  }
+}
+
+.animate-pulse-live {
+  animation: pulse-live 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* ======================================================== */
+/* LIGHT THEME STYLING OVERRIDES (Saat Mode Terang Aktif)    */
+/* ======================================================== */
+html:not(.dark) body {
+  background-color: #f1f5f9 !important; /* Slate 100 */
+  color: #0f172a !important;            /* Slate 900 */
+}
+
+/* Header */
+html:not(.dark) header {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  border-bottom: 1px solid #cbd5e1 !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+html:not(.dark) header h1 {
+  color: #0f172a !important;
+}
+html:not(.dark) header p {
+  color: #64748b !important;
+}
+
+/* Header Tabs */
+html:not(.dark) .nav-tab-btn {
+  background-color: #ffffff !important;
+  color: #0369a1 !important; /* Sky 700 */
+  border-color: #cbd5e1 !important;
+}
+html:not(.dark) .nav-tab-btn:hover {
+  background-color: #f8fafc !important;
+  color: #0284c7 !important;
+  border-color: #94a3b8 !important;
+}
+html:not(.dark) .nav-tab-btn.bg-emerald-950\/90 {
+  background-color: #ecfdf5 !important;
+  color: #047857 !important;
+  border-color: #10b981 !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.25) !important;
+}
+
+/* Header Right Buttons & Clock */
+html:not(.dark) #btnDurationMenu,
+html:not(.dark) #btnThemeToggle {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0369a1 !important;
+}
+html:not(.dark) #btnDurationMenu:hover,
+html:not(.dark) #btnThemeToggle:hover {
+  background-color: #f8fafc !important;
+}
+html:not(.dark) #headerTime {
+  color: #0284c7 !important;
+}
+html:not(.dark) #headerDate {
+  color: #64748b !important;
+}
+html:not(.dark) .bg-slate-800\/80 {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+html:not(.dark) #currentSlideNum {
+  color: #0f172a !important;
+}
+html:not(.dark) #totalSlidesNum {
+  color: #94a3b8 !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* Dropdown Menu Durasi */
+html:not(.dark) #durationDropdown {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+}
+html:not(.dark) #durationDropdown .duration-opt {
+  color: #1e293b !important;
+}
+html:not(.dark) #durationDropdown .duration-opt:hover {
+  background-color: #f1f5f9 !important;
+}
+
+/* Progress Bar Container */
+html:not(.dark) .kiosk-progress-container {
+  background-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Glass Cards & Container Boxes */
+html:not(.dark) .glass-card,
+html:not(.dark) .glass-card-interactive {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05) !important;
+}
+html:not(.dark) .bg-slate-900\/85,
+html:not(.dark) .bg-slate-900\/90,
+html:not(.dark) .bg-slate-900 {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05) !important;
+}
+html:not(.dark) .bg-slate-800\/95,
+html:not(.dark) .bg-slate-800 {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Text Overrides for Light Mode */
+html:not(.dark) .text-white {
+  color: #0f172a !important;
+}
+html:not(.dark) .text-slate-100 {
+  color: #1e293b !important;
+}
+html:not(.dark) .text-slate-200 {
+  color: #334155 !important;
+}
+html:not(.dark) .text-slate-300 {
+  color: #475569 !important;
+}
+html:not(.dark) .text-slate-400 {
+  color: #64748b !important;
+}
+html:not(.dark) .text-slate-500 {
+  color: #94a3b8 !important;
+}
+html:not(.dark) .border-slate-800,
+html:not(.dark) .border-slate-700,
+html:not(.dark) .border-slate-700\/80,
+html:not(.dark) .border-slate-700\/70,
+html:not(.dark) .border-slate-700\/60 {
+  border-color: #e2e8f0 !important;
+}
+html:not(.dark) .divide-slate-800 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #f1f5f9 !important;
+}
+
+/* Colored Accents in Light Mode */
+html:not(.dark) .text-cyan-400,
+html:not(.dark) .text-cyan-300 {
+  color: #0284c7 !important; /* Sky 600 */
+}
+html:not(.dark) .text-blue-400,
+html:not(.dark) .text-blue-300 {
+  color: #1d4ed8 !important; /* Blue 700 */
+}
+html:not(.dark) .text-emerald-400,
+html:not(.dark) .text-emerald-300 {
+  color: #059669 !important; /* Emerald 600 */
+}
+html:not(.dark) .text-amber-400,
+html:not(.dark) .text-amber-300 {
+  color: #b45309 !important; /* Amber 700 */
+}
+html:not(.dark) .text-rose-400,
+html:not(.dark) .text-rose-300 {
+  color: #be123c !important; /* Rose 700 */
+}
+
+/* Badge background colors in Light Mode */
+html:not(.dark) .bg-blue-950\/80,
+html:not(.dark) .bg-blue-950 {
+  background-color: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1d4ed8 !important;
+}
+html:not(.dark) .bg-rose-950\/80,
+html:not(.dark) .bg-rose-950 {
+  background-color: #fff1f2 !important;
+  border-color: #fecdd3 !important;
+  color: #be123c !important;
+}
+html:not(.dark) .bg-emerald-950\/80,
+html:not(.dark) .bg-emerald-950 {
+  background-color: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+  color: #059669 !important;
+}
+html:not(.dark) .bg-amber-950\/80,
+html:not(.dark) .bg-amber-950 {
+  background-color: #fffbeb !important;
+  border-color: #fde68a !important;
+  color: #b45309 !important;
+}
+
+/* Tables in Light Mode */
+html:not(.dark) .table-pasang-baru tbody tr:nth-child(even) {
+  background-color: #f8fafc !important;
+}
+html:not(.dark) .table-pasang-baru tbody tr:nth-child(odd) {
+  background-color: #ffffff !important;
+}
+html:not(.dark) .table-pasang-baru tbody td {
+  border: 1px solid #e2e8f0 !important;
+  color: #0f172a !important;
+}
+html:not(.dark) .table-pasang-baru tbody tr:hover {
+  background-color: #eff6ff !important;
+}
+
+html:not(.dark) .table-tutup-total tbody tr:nth-child(even) {
+  background-color: #fff5f5 !important;
+}
+html:not(.dark) .table-tutup-total tbody tr:nth-child(odd) {
+  background-color: #ffffff !important;
+}
+html:not(.dark) .table-tutup-total tbody td {
+  border: 1px solid #fed7aa !important;
+  color: #0f172a !important;
+}
+html:not(.dark) .table-tutup-total tbody tr:hover {
+  background-color: #ffe4e6 !important;
+}
+
+/* Slide 2 Pelanggan Kota & Kabupaten Table in Light Mode */
+html:not(.dark) #slide2TbodyKota tr:nth-child(even),
+html:not(.dark) #slide2TbodyKab tr:nth-child(even) {
+  background-color: #f8fafc !important;
+}
+html:not(.dark) #slide2TbodyKota tr:nth-child(odd),
+html:not(.dark) #slide2TbodyKab tr:nth-child(odd) {
+  background-color: #ffffff !important;
+}
+html:not(.dark) #slide2TbodyKota td,
+html:not(.dark) #slide2TbodyKab td {
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+}
+html:not(.dark) #slide2TbodyKota tr:hover,
+html:not(.dark) #slide2TbodyKab tr:hover {
+  background-color: #eff6ff !important;
+}
+
+/* Total Column Cell in Tbody */
+html:not(.dark) .bg-blue-900\/50 {
+  background-color: #dbeafe !important;
+  color: #1e40af !important;
+}
+html:not(.dark) .bg-rose-900\/50 {
+  background-color: #ffe4e6 !important;
+  color: #9f1239 !important;
+}
+html:not(.dark) .bg-blue-900\/60,
+html:not(.dark) .bg-blue-950 {
+  background-color: #eff6ff !important;
+  color: #1e40af !important;
+}
+
+/* Table Footers in Light Mode */
+html:not(.dark) tfoot.bg-blue-950 {
+  background-color: #1e3a8a !important;
+}
+html:not(.dark) tfoot.bg-emerald-950 {
+  background-color: #065f46 !important;
+}
+html:not(.dark) tfoot.bg-rose-950 {
+  background-color: #881337 !important;
+}
+html:not(.dark) tfoot td {
+  color: #ffffff !important;
+}
+
+/* Floating Kiosk Controls in Light Mode */
+html:not(.dark) #kioskControlWidget {
+  background-color: rgba(255, 255, 255, 0.6) !important;
+  border-color: rgba(203, 213, 225, 0.8) !important;
+}
+html:not(.dark) #kioskControlWidget:hover {
+  background-color: rgba(255, 255, 255, 0.98) !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12) !important;
+}
+html:not(.dark) #kioskControlWidget button {
+  background-color: rgba(241, 245, 249, 0.85) !important;
+  color: #334155 !important;
+}
+html:not(.dark) #kioskControlWidget button:hover {
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+html:not(.dark) #btnToggleAutoplay {
+  background-color: #059669 !important;
+  color: #ffffff !important;
+}
+html:not(.dark) #btnToggleAutoplay:hover {
+  background-color: #047857 !important;
+}
+

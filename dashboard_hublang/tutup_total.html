@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="assets/img/logo_pdam.png">`n  <title>Pelanggan Tutup Total - Perumda Air Minum Kota Magelang</title>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS via Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom CSS Kiosk -->
+  <link rel="stylesheet" href="assets/css/custom.css">
+  
+  <style>
+    /* Styling Tabel Sesuai Spreadsheet Referensi Pasang Baru */
+    .table-tutup-total th {
+      background-color: #2b5cb3;
+      color: #ffffff;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .table-tutup-total td {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .table-tutup-total tbody tr:nth-child(even) {
+      background-color: rgba(30, 41, 59, 0.7);
+    }
+    .table-tutup-total tbody tr:nth-child(odd) {
+      background-color: rgba(15, 23, 42, 0.85);
+    }
+    .table-tutup-total tbody tr:hover {
+      background-color: rgba(239, 68, 68, 0.15);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-rose-600 selection:text-white min-h-screen flex flex-col p-3 sm:p-5 lg:p-6">
+
+  <!-- ======================================================== -->
+  <!-- 1. TOP NAVIGATION BAR                                    -->
+  <!-- ======================================================== -->
+  <header class="max-w-[1920px] w-full mx-auto flex items-center justify-between pb-4 mb-4 border-b border-slate-800/80">
+    <!-- Breadcrumb & Back -->
+    <div class="flex items-center space-x-2 sm:space-x-2.5 overflow-x-auto">
+      <a href="index.html" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 transition-all text-xs font-semibold shadow-sm whitespace-nowrap">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        <span>Dashboard</span>
+      </a>
+
+      <a href="pelanggan.html" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 transition-all text-xs font-semibold shadow-sm whitespace-nowrap">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        <span>Pelanggan Aktif</span>
+      </a>
+
+      <a href="pasang_baru.html" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 transition-all text-xs font-semibold shadow-sm whitespace-nowrap">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>Pasang Baru</span>
+      </a>
+
+      <span class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-rose-600/20 text-rose-400 border border-rose-500/40 text-xs font-semibold shadow-sm whitespace-nowrap">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+        </svg>
+        <span>Tutup Total</span>
+      </span>
+
+      <a href="pembacaan_meter.html" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 transition-all text-xs font-semibold shadow-sm whitespace-nowrap">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Baca Meter</span>
+      </a>
+
+      <a href="rekening_golongan.html" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 transition-all text-xs font-semibold shadow-sm whitespace-nowrap">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        </svg>
+        <span>Rekening Gol</span>
+      </a>
+
+      <a href="rekening_kelurahan.html" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 transition-all text-xs font-semibold shadow-sm whitespace-nowrap">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+        </svg>
+        <span>Rekening Kel</span>
+      </a>
+
+      <a href="drd_anggaran.html" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-emerald-400 hover:text-white border border-emerald-500/40 transition-all text-xs font-semibold shadow-sm whitespace-nowrap">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        <span>DRD vs Anggaran</span>
+      </a>
+    </div>
+
+    <!-- Center Info Badge -->
+    <div class="hidden lg:flex items-center space-x-3">
+      <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-700/80 shadow-inner">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-live"></span>
+        <span class="text-xs font-semibold text-emerald-400">SIMPADU LIVE</span>
+      </div>
+      <span class="text-xs font-medium text-slate-400">Perumda Air Minum Kota Magelang</span>
+    </div>
+
+    <!-- Right Controls: Year Selector & Clock -->
+    <div class="flex items-center space-x-3">
+      <!-- Selector Tahun -->
+      <div class="flex items-center space-x-1.5 bg-slate-900 border border-slate-700/80 px-2.5 py-1 rounded-xl">
+        <label for="selectTahun" class="text-xs text-slate-400 font-medium">Tahun:</label>
+        <select id="selectTahun" class="bg-transparent text-xs font-bold text-rose-400 focus:outline-none cursor-pointer">
+          <option value="2026" class="bg-slate-900 text-white">2026</option>
+          <option value="2025" class="bg-slate-900 text-white">2025</option>
+          <option value="2024" class="bg-slate-900 text-white">2024</option>
+          <option value="2023" class="bg-slate-900 text-white">2023</option>
+          <option value="2022" class="bg-slate-900 text-white">2022</option>
+        </select>
+      </div>
+
+      <!-- Live Clock -->
+      <div id="liveClock" class="hidden sm:block text-xs font-mono font-bold text-rose-400 bg-slate-900 px-3 py-1 rounded-xl border border-slate-800">
+        00:00:00 WIB
+      </div>
+
+      <!-- Export CSV -->
+      <button id="btnExportCsv" title="Export CSV" class="p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 text-xs font-semibold flex items-center space-x-1.5 transition-colors">
+        <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        <span class="hidden sm:inline">Export</span>
+      </button>
+
+      <!-- Fullscreen Toggle -->
+      <button id="btnFullscreen" title="Layar Penuh" class="w-8 h-8 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center transition-all border border-slate-800">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================== -->
+  <!-- 2. MAIN REPORT CONTAINER                                 -->
+  <!-- ======================================================== -->
+  <main class="max-w-[1920px] w-full mx-auto space-y-6 flex-1">
+
+    <!-- Title Header Sesuai Format Referensi -->
+    <div class="text-center space-y-1 py-1">
+      <h1 class="text-xl sm:text-2xl lg:text-3xl font-black tracking-wider text-white uppercase">PELANGGAN TUTUP TOTAL</h1>
+      <h2 id="pageSubtitle" class="text-base sm:text-xl font-extrabold tracking-wide text-rose-400 uppercase">TAHUN 2026</h2>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- 3. GRAFIK TREN DI SETIAP TAHUNNYA                        -->
+    <!-- ======================================================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      
+      <!-- Grafik 1: Tren Tutup Total Bulanan di Tahun Terpilih (8 Cols) -->
+      <div class="lg:col-span-8 glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white tracking-wide">Tren Tutup Total Bulanan (<span id="chartYearTitle">2026</span>)</h3>
+            <p class="text-xs text-slate-400">Realisasi penutupan rekening permanen per bulan (Januari - Desember)</p>
+          </div>
+          <span id="badgeTotalYear" class="text-xs font-mono font-bold text-rose-300 bg-rose-950/80 px-2.5 py-1 rounded-lg border border-rose-800/80">
+            Total: - Penutupan
+          </span>
+        </div>
+        <div class="relative w-full h-56 sm:h-64 lg:h-72">
+          <canvas id="chartMonthlyTrend"></canvas>
+        </div>
+      </div>
+
+      <!-- Grafik 2: Perbandingan Tutup Total Antar Tahun (4 Cols) -->
+      <div class="lg:col-span-4 glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white tracking-wide">Perbandingan Antar Tahun</h3>
+            <p class="text-xs text-slate-400">Total penutupan tahun ke tahun</p>
+          </div>
+          <span class="text-[11px] font-semibold text-rose-400 bg-rose-950/60 px-2 py-0.5 rounded border border-rose-800/60">Historis</span>
+        </div>
+        <div class="relative w-full h-56 sm:h-64 lg:h-72">
+          <canvas id="chartYearlyComp"></canvas>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- 4. TABEL REKAPITULASI SESUAI FORMAT SPREADSHEET          -->
+    <!-- ======================================================== -->
+    <div class="glass-card rounded-2xl p-4 sm:p-5 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+        <div class="flex items-center space-x-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+          <h3 class="text-sm sm:text-base font-bold text-white tracking-wide">Rekapitulasi Pelanggan Tutup Total per Kelurahan</h3>
+        </div>
+        <span class="text-xs text-slate-400 font-mono">23 Kelurahan Terdaftar</span>
+      </div>
+
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-left border-collapse table-tutup-total font-sans">
+          <thead>
+            <tr>
+              <th class="py-2.5 px-3 text-center w-14">KODE</th>
+              <th class="py-2.5 px-4 text-left w-56">KELURAHAN</th>
+              <th class="py-2.5 px-2 text-center w-12">JAN</th>
+              <th class="py-2.5 px-2 text-center w-12">FEB</th>
+              <th class="py-2.5 px-2 text-center w-12">MAR</th>
+              <th class="py-2.5 px-2 text-center w-12">APR</th>
+              <th class="py-2.5 px-2 text-center w-12">MEI</th>
+              <th class="py-2.5 px-2 text-center w-12">JUN</th>
+              <th class="py-2.5 px-2 text-center w-12">JUL</th>
+              <th class="py-2.5 px-2 text-center w-12">AGU</th>
+              <th class="py-2.5 px-2 text-center w-12">SEP</th>
+              <th class="py-2.5 px-2 text-center w-12">OKT</th>
+              <th class="py-2.5 px-2 text-center w-12">NOV</th>
+              <th class="py-2.5 px-2 text-center w-12">DES</th>
+              <th class="py-2.5 px-3 text-center w-16 bg-blue-900/90 font-extrabold text-cyan-300">TOTAL</th>
+            </tr>
+          </thead>
+          <tbody id="tableBodyTutupTotal" class="text-xs sm:text-sm">
+            <tr>
+              <td colspan="15" class="text-center py-10 text-slate-500">Memuat data tutup total...</td>
+            </tr>
+          </tbody>
+          <tfoot id="tableFootTutupTotal">
+            <tr class="bg-blue-950/90 font-extrabold text-xs sm:text-sm border-t-2 border-rose-400 text-white">
+              <td colspan="2" class="py-3 px-4 uppercase tracking-wider text-left text-rose-300">
+                JUMLAH PELANGGAN TUTUP TOTAL
+              </td>
+              <td class="py-3 px-2 text-center font-mono" id="footJan">-</td>
+              <td class="py-3 px-2 text-center font-mono" id="footFeb">-</td>
+              <td class="py-3 px-2 text-center font-mono" id="footMar">-</td>
+              <td class="py-3 px-2 text-center font-mono" id="footApr">-</td>
+              <td class="py-3 px-2 text-center font-mono" id="footMei">-</td>
+              <td class="py-3 px-2 text-center font-mono" id="footJun">-</td>
+              <td class="py-3 px-2 text-center font-mono" id="footJul">-</td>
+              <td class="py-3 px-2 text-center font-mono" id="footAgu">-</td>
+              <td class="py-3 px-2 text-center font-mono" id="footSep">-</td>
+              <td class="py-3 px-2 text-center font-mono" id="footOkt">-</td>
+              <td class="py-3 px-2 text-center font-mono" id="footNov">-</td>
+              <td class="py-3 px-2 text-center font-mono" id="footDes">-</td>
+              <td class="py-3 px-3 text-center font-mono text-cyan-300 font-black text-sm sm:text-base bg-blue-900/80" id="footTotal">-</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="mt-3.5 pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
+        <span>Kueri agregasi: <code class="text-slate-400 font-mono">COUNT(CASE WHEN MONTH(a.TANGGAL)...) WHERE STPLYN_ID LIKE 'tt%'</code></span>
+        <span>Sumber Data: Realisasi Permohonan spd_realmohon SIMPADU</span>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <script src="assets/js/charts.js"></script>
+
+  <script>
+    let currentTahun = 2026;
+    let chartMonthly = null;
+    let chartYearly = null;
+    let rawResponse = null;
+
+    function updateClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const el = document.getElementById('liveClock');
+      if (el) el.textContent = `${hours}:${minutes}:${seconds} WIB`;
+    }
+
+    async function loadData(tahun) {
+      currentTahun = tahun || currentTahun;
+      try {
+        const res = await fetch(`api/get_tutup_total.php?tahun=${currentTahun}&t=` + Date.now());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        rawResponse = await res.json();
+
+        // 1. Update Title & Badges
+        document.getElementById('pageSubtitle').textContent = `TAHUN ${rawResponse.tahun}`;
+        document.getElementById('chartYearTitle').textContent = rawResponse.tahun;
+
+        // Populate Selector Tahun jika belum
+        populateYearSelector(rawResponse.available_years, rawResponse.tahun);
+
+        // 2. Render Tabel
+        renderTable(rawResponse.rows, rawResponse.total_row);
+
+        // 3. Render Grafik Bulanan & Tahunan
+        renderMonthlyChart(rawResponse.monthly_trend, rawResponse.tahun);
+        renderYearlyChart(rawResponse.yearly_comparison, rawResponse.tahun);
+
+      } catch (err) {
+        console.error('Gagal memuat data tutup total:', err);
+      }
+    }
+
+    function populateYearSelector(years, selected) {
+      const sel = document.getElementById('selectTahun');
+      if (!sel || !years || !years.length) return;
+      if (sel.dataset.populated) return;
+
+      sel.innerHTML = '';
+      years.forEach(y => {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = y;
+        opt.className = 'bg-slate-900 text-white';
+        if (y == selected) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.dataset.populated = 'true';
+    }
+
+    function renderTable(rows, totalRow) {
+      const tbody = document.getElementById('tableBodyTutupTotal');
+      if (!tbody) return;
+
+      if (!rows || !rows.length) {
+        tbody.innerHTML = `<tr><td colspan="15" class="text-center py-8 text-slate-500">Tidak ada data untuk tahun ini.</td></tr>`;
+        return;
+      }
+
+      let html = '';
+      rows.forEach(r => {
+        html += `
+          <tr>
+            <td class="py-2 px-3 text-center font-mono font-semibold text-slate-300">${escapeHtml(r.KODE)}</td>
+            <td class="py-2 px-4 font-semibold text-slate-100">${escapeHtml(r.KELURAHAN)}</td>
+            <td class="py-2 px-2 text-center font-mono ${r.JAN > 0 ? 'font-bold text-white' : 'text-slate-500'}">${r.JAN}</td>
+            <td class="py-2 px-2 text-center font-mono ${r.FEB > 0 ? 'font-bold text-white' : 'text-slate-500'}">${r.FEB}</td>
+            <td class="py-2 px-2 text-center font-mono ${r.MAR > 0 ? 'font-bold text-white' : 'text-slate-500'}">${r.MAR}</td>
+            <td class="py-2 px-2 text-center font-mono ${r.APR > 0 ? 'font-bold text-white' : 'text-slate-500'}">${r.APR}</td>
+            <td class="py-2 px-2 text-center font-mono ${r.MEI > 0 ? 'font-bold text-white' : 'text-slate-500'}">${r.MEI}</td>
+            <td class="py-2 px-2 text-center font-mono ${r.JUN > 0 ? 'font-bold text-white' : 'text-slate-500'}">${r.JUN}</td>
+            <td class="py-2 px-2 text-center font-mono ${r.JUL > 0 ? 'font-bold text-white' : 'text-slate-500'}">${r.JUL}</td>
+            <td class="py-2 px-2 text-center font-mono ${r.AGU > 0 ? 'font-bold text-white' : 'text-slate-500'}">${r.AGU}</td>
+            <td class="py-2 px-2 text-center font-mono ${r.SEP > 0 ? 'font-bold text-white' : 'text-slate-500'}">${r.SEP}</td>
+            <td class="py-2 px-2 text-center font-mono ${r.OKT > 0 ? 'font-bold text-white' : 'text-slate-500'}">${r.OKT}</td>
+            <td class="py-2 px-2 text-center font-mono ${r.NOV > 0 ? 'font-bold text-white' : 'text-slate-500'}">${r.NOV}</td>
+            <td class="py-2 px-2 text-center font-mono ${r.DES > 0 ? 'font-bold text-white' : 'text-slate-500'}">${r.DES}</td>
+            <td class="py-2 px-3 text-center font-mono font-bold text-cyan-300 bg-blue-950/40">${r.TOTAL}</td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+
+      // Update Footer
+      if (totalRow) {
+        document.getElementById('footJan').textContent = totalRow.JAN;
+        document.getElementById('footFeb').textContent = totalRow.FEB;
+        document.getElementById('footMar').textContent = totalRow.MAR;
+        document.getElementById('footApr').textContent = totalRow.APR;
+        document.getElementById('footMei').textContent = totalRow.MEI;
+        document.getElementById('footJun').textContent = totalRow.JUN;
+        document.getElementById('footJul').textContent = totalRow.JUL;
+        document.getElementById('footAgu').textContent = totalRow.AGU;
+        document.getElementById('footSep').textContent = totalRow.SEP;
+        document.getElementById('footOkt').textContent = totalRow.OKT;
+        document.getElementById('footNov').textContent = totalRow.NOV;
+        document.getElementById('footDes').textContent = totalRow.DES;
+        document.getElementById('footTotal').textContent = totalRow.TOTAL;
+
+        document.getElementById('badgeTotalYear').textContent = `Total: ${Number(totalRow.TOTAL).toLocaleString('id-ID')} Penutupan`;
+      }
+    }
+
+    function renderMonthlyChart(trend, thn) {
+      const canvas = document.getElementById('chartMonthlyTrend');
+      if (!canvas) return;
+
+      if (chartMonthly) {
+        chartMonthly.destroy();
+      }
+
+      const ctx = canvas.getContext('2d');
+      let gradient = 'rgba(244, 63, 94, 0.2)';
+      try {
+        const g = ctx.createLinearGradient(0, 0, 0, 250);
+        g.addColorStop(0, 'rgba(244, 63, 94, 0.45)');
+        g.addColorStop(1, 'rgba(244, 63, 94, 0.0)');
+        gradient = g;
+      } catch (e) {}
+
+      chartMonthly = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: trend.labels,
+          datasets: [{
+            label: `Tutup Total ${thn}`,
+            data: trend.values,
+            borderColor: '#fb7185',
+            backgroundColor: gradient,
+            borderWidth: 3,
+            fill: true,
+            tension: 0.35,
+            pointBackgroundColor: '#e11d48',
+            pointBorderColor: '#ffffff',
+            pointBorderWidth: 2,
+            pointRadius: 4,
+            pointHoverRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.raw} Penutupan Rekening`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(255, 255, 255, 0.05)' },
+              ticks: { color: '#94a3b8', font: { size: 11, weight: '600' } }
+            },
+            y: {
+              beginAtZero: true,
+              grace: '14%',
+              grid: { color: 'rgba(255, 255, 255, 0.05)' },
+              ticks: { color: '#94a3b8', font: { size: 11 }, precision: 0 }
+            }
+          }
+        }
+      });
+    }
+
+    function renderYearlyChart(yearly, selectedYear) {
+      const canvas = document.getElementById('chartYearlyComp');
+      if (!canvas) return;
+
+      if (chartYearly) {
+        chartYearly.destroy();
+      }
+
+      const ctx = canvas.getContext('2d');
+      const bgColors = yearly.labels.map(y => y == selectedYear ? '#f43f5e' : 'rgba(59, 130, 246, 0.65)');
+
+      chartYearly = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: yearly.labels,
+          datasets: [{
+            label: 'Total Pertahun',
+            data: yearly.values,
+            backgroundColor: bgColors,
+            borderColor: '#fb7185',
+            borderWidth: 1,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${Number(ctx.raw).toLocaleString('id-ID')} Penutupan Total`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#cbd5e1', font: { size: 11, weight: '600' } }
+            },
+            y: {
+              beginAtZero: true,
+              grace: '14%',
+              grid: { color: 'rgba(255, 255, 255, 0.05)' },
+              ticks: { color: '#94a3b8', font: { size: 10 }, precision: 0 }
+            }
+          }
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '-';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Event Listener Ganti Tahun
+    document.getElementById('selectTahun').addEventListener('change', (e) => {
+      loadData(e.target.value);
+    });
+
+    // Fullscreen Toggle
+    document.getElementById('btnFullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    });
+
+    // Export CSV
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      if (!rawResponse || !rawResponse.rows) return;
+      let csv = 'KODE,KELURAHAN,JAN,FEB,MAR,APR,MEI,JUN,JUL,AGU,SEP,OKT,NOV,DES,TOTAL\n';
+      rawResponse.rows.forEach(r => {
+        csv += `"${r.KODE}","${r.KELURAHAN}",${r.JAN},${r.FEB},${r.MAR},${r.APR},${r.MEI},${r.JUN},${r.JUL},${r.AGU},${r.SEP},${r.OKT},${r.NOV},${r.DES},${r.TOTAL}\n`;
+      });
+      const t = rawResponse.total_row;
+      if (t) {
+        csv += `"TOTAL","${t.KELURAHAN}",${t.JAN},${t.FEB},${t.MAR},${t.APR},${t.MEI},${t.JUN},${t.JUL},${t.AGU},${t.SEP},${t.OKT},${t.NOV},${t.DES},${t.TOTAL}\n`;
+      }
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `rekap_tutup_total_${currentTahun}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateClock();
+      setInterval(updateClock, 1000);
+      loadData('');
+    });
+  </script>
+
+</body>
+</html>
+
+

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="assets/img/logo_pdam.png">
+  <title>Rekapitulasi Layanan Hublang - Perumda Air Minum Kota Magelang</title>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS via Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Chart.js 4.4.1 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Custom CSS Kiosk -->
+  <link rel="stylesheet" href="assets/css/custom.css">
+  
+  <style>
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.5);
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-cyan-600 selection:text-white min-h-screen flex flex-col p-3 sm:p-5 lg:p-6">
+
+  <!-- ======================================================== -->
+  <!-- 1. TOP HEADER & NAVIGATION                               -->
+  <!-- ======================================================== -->
+  <header class="max-w-[1920px] w-full mx-auto flex items-center justify-between pb-4 mb-4 border-b border-slate-800/80">
+    <div class="flex items-center space-x-3">
+      <!-- Logo PDAM & Kota Magelang -->
+      <div class="flex items-center space-x-2 bg-white px-2.5 py-1 rounded-xl shadow-md border border-slate-200/60 shrink-0">
+        <img src="assets/img/logo_pdam.png" alt="Logo PDAM" class="h-9 w-auto object-contain">
+        <div class="w-px h-6 bg-slate-300"></div>
+        <img src="assets/img/logo_kota_magelang.png" alt="Logo Kota Magelang" class="h-9 w-auto object-contain">
+      </div>
+      <div>
+        <h1 class="text-base sm:text-lg font-black tracking-tight text-white leading-tight">REKAPITULASI LAYANAN HUBLANG</h1>
+        <p class="text-xs text-slate-400">Perumda Air Minum Kota Magelang</p>
+      </div>
+    </div>
+
+    <!-- Navigation Quick Links -->
+    <div class="flex items-center space-x-2 overflow-x-auto">
+      <a href="index.html" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-cyan-950 text-cyan-300 border border-cyan-500/50 hover:bg-cyan-900 transition-all text-xs font-bold shadow-sm">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        <span>Kiosk All-in-One</span>
+      </a>
+      <a href="pelanggan.html" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 transition-all text-xs font-semibold shadow-sm">
+        <span>Pelanggan</span>
+      </a>
+      <a href="pasang_baru.html" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 transition-all text-xs font-semibold shadow-sm">
+        <span>Pasang Baru</span>
+      </a>
+      <a href="tutup_total.html" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 transition-all text-xs font-semibold shadow-sm">
+        <span>Tutup Total</span>
+      </a>
+      <a href="rekening_kelurahan.html" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 transition-all text-xs font-semibold shadow-sm">
+        <span>Rek. Kelurahan</span>
+      </a>
+      <a href="drd_anggaran.html" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-emerald-400 hover:text-white border border-emerald-500/40 transition-all text-xs font-semibold shadow-sm">
+        <span>DRD vs Anggaran</span>
+      </a>
+
+      <!-- Theme Switch Button -->
+      <button id="btnThemeToggle" type="button" title="Ganti Tema" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-all cursor-pointer">
+        <svg id="themeIconLight" class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <svg id="themeIconDark" class="w-4 h-4 hidden text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================== -->
+  <!-- 2. FILTER & CONTROLS BAR                                 -->
+  <!-- ======================================================== -->
+  <div class="max-w-[1920px] w-full mx-auto mb-4 glass-card rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 border border-slate-700/80 shadow-md">
+    <div class="flex items-center space-x-2">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span class="text-xs font-bold text-slate-300 uppercase tracking-wide">Pilih Periode Realisasi:</span>
+      <div class="relative">
+        <select id="rekapPeriodeSelect" class="bg-slate-900 text-cyan-300 border border-slate-700 hover:border-cyan-500 rounded-lg px-3 py-1.5 text-xs font-bold focus:ring-2 focus:ring-cyan-500 outline-none cursor-pointer shadow-inner pr-8 appearance-none">
+          <option value="2025-05">Mei 2025</option>
+        </select>
+        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-cyan-400">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+      </div>
+      <span id="rekapBadgeMode" class="text-[11px] font-bold px-2.5 py-1 rounded bg-cyan-950/80 text-cyan-300 border border-cyan-800/60 font-mono">Mei 2025</span>
+    </div>
+
+    <div class="flex items-center space-x-2 text-xs text-slate-400">
+      <span>Database: <strong class="text-emerald-400">SIMPADU (spd_realmohon)</strong></span>
+      <span>•</span>
+      <span id="syncTime">Diperbarui: Baru saja</span>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 3. TOP 4 KPI CARDS                                       -->
+  <!-- ======================================================== -->
+  <div class="max-w-[1920px] w-full mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+    <!-- Card 1: Total Realisasi -->
+    <div class="glass-card-interactive rounded-xl p-4 flex flex-col justify-between border-l-4 border-l-cyan-500">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-slate-300 uppercase tracking-wide">Total Realisasi Layanan</span>
+        <span class="text-[10px] font-bold text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded">SIMPADU</span>
+      </div>
+      <div class="flex items-baseline space-x-2 my-2">
+        <span id="rekapTotalRealisasi" class="text-3xl lg:text-4xl font-black text-white font-mono tracking-tight">-</span>
+        <span class="text-xs text-slate-400 font-medium">permohonan</span>
+      </div>
+      <div class="text-xs text-slate-400 flex items-center justify-between border-t border-slate-800/80 pt-2">
+        <span>Periode:</span>
+        <span id="rekapPeriodeLabelFooter" class="font-bold text-cyan-400">-</span>
+      </div>
+    </div>
+
+    <!-- Card 2: Balik Nama -->
+    <div class="glass-card-interactive rounded-xl p-4 flex flex-col justify-between border-l-4 border-l-emerald-500">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-slate-300 uppercase tracking-wide">Balik Nama Pelanggan</span>
+        <span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">Kode BN</span>
+      </div>
+      <div class="flex items-baseline space-x-2 my-2">
+        <span id="rekapBalikNama" class="text-3xl lg:text-4xl font-black text-emerald-400 font-mono tracking-tight">-</span>
+        <span class="text-xs text-slate-400 font-medium">berkas mutasi</span>
+      </div>
+      <div class="text-xs text-slate-400 flex items-center justify-between border-t border-slate-800/80 pt-2">
+        <span>Rasio Mutasi:</span>
+        <span id="rekapBalikNamaPct" class="font-bold text-emerald-400">-% dari total</span>
+      </div>
+    </div>
+
+    <!-- Card 3: Penutupan Sambungan -->
+    <div class="glass-card-interactive rounded-xl p-4 flex flex-col justify-between border-l-4 border-l-rose-500">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-slate-300 uppercase tracking-wide">Penutupan Sambungan</span>
+        <span class="text-[10px] font-bold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded">TST & TTL</span>
+      </div>
+      <div class="flex items-baseline space-x-2 my-2">
+        <span id="rekapPenutupan" class="text-3xl lg:text-4xl font-black text-rose-400 font-mono tracking-tight">-</span>
+        <span class="text-xs text-slate-400 font-medium">sambungan</span>
+      </div>
+      <div class="text-xs text-slate-400 flex items-center justify-between border-t border-slate-800/80 pt-2">
+        <span>Rincian Tim:</span>
+        <div class="space-x-1.5 text-xs font-bold">
+          <span id="rekapTstCount" class="text-amber-400">- TST</span>
+          <span class="text-slate-500">|</span>
+          <span id="rekapTttCount" class="text-rose-400">- TTL</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4: Pemulihan / Buka Kembali -->
+    <div class="glass-card-interactive rounded-xl p-4 flex flex-col justify-between border-l-4 border-l-blue-500">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-slate-300 uppercase tracking-wide">Pemulihan / Buka Kembali</span>
+        <span class="text-[10px] font-bold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded">BKN & PK</span>
+      </div>
+      <div class="flex items-baseline space-x-2 my-2">
+        <span id="rekapBukaKembali" class="text-3xl lg:text-4xl font-black text-blue-400 font-mono tracking-tight">-</span>
+        <span class="text-xs text-slate-400 font-medium">diaktifkan</span>
+      </div>
+      <div class="text-xs text-slate-400 flex items-center justify-between border-t border-slate-800/80 pt-2">
+        <span>Status Aliran:</span>
+        <span class="font-bold text-blue-400">Aktif Kembali</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 4. CHARTS & TRANSACTIONS GRID                            -->
+  <!-- ======================================================== -->
+  <div class="max-w-[1920px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+    
+    <!-- Left Column: 2 Charts (7 Cols) -->
+    <div class="lg:col-span-7 flex flex-col space-y-4">
+      <!-- Chart 1: Distribusi Jenis Layanan -->
+      <div class="glass-card rounded-xl p-4 flex-1 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center space-x-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+            <span class="text-sm font-bold text-white uppercase tracking-wider">Distribusi Jenis Realisasi Layanan</span>
+          </div>
+          <span class="text-xs text-slate-400">Permohonan Terbanyak</span>
+        </div>
+        <div class="relative w-full h-[220px]">
+          <canvas id="chartRekapServices"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 2: Tren Dinamika Pelayanan -->
+      <div class="glass-card rounded-xl p-4 flex-1 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center space-x-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span class="text-sm font-bold text-white uppercase tracking-wider">Tren Dinamika Pelayanan Periode Ini</span>
+          </div>
+          <span class="text-xs font-semibold text-cyan-400 bg-cyan-950/60 px-2 py-0.5 rounded border border-cyan-800/60">Grafik Aktivitas</span>
+        </div>
+        <div class="relative w-full h-[220px]">
+          <canvas id="chartRekapTrend"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Transactions Table (5 Cols) -->
+    <div class="lg:col-span-5 flex flex-col h-full">
+      <div class="glass-card rounded-xl p-4 flex-1 flex flex-col justify-between overflow-hidden">
+        <div class="flex items-center justify-between mb-3 shrink-0">
+          <div>
+            <span class="text-sm font-bold text-white uppercase tracking-wider block">Daftar Realisasi Layanan Pelanggan</span>
+            <span class="text-xs text-slate-400">Data riil transaksi SPD_REALMOHON</span>
+          </div>
+          <span id="rekapTableCountBadge" class="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            Memuat...
+          </span>
+        </div>
+
+        <div class="overflow-x-auto overflow-y-auto custom-scrollbar flex-1 max-h-[500px]">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 bg-slate-900/95 backdrop-blur z-10">
+              <tr class="border-b border-slate-800 text-[11px] font-bold text-slate-400 uppercase">
+                <th class="py-2 px-2.5">No. Real / Tgl</th>
+                <th class="py-2 px-2.5">Layanan</th>
+                <th class="py-2 px-2.5">Pelanggan</th>
+                <th class="py-2 px-2.5">Kelurahan</th>
+                <th class="py-2 px-2.5">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="rekapTransactionsTableBody" class="text-xs font-medium divide-y divide-slate-800/60">
+              <tr>
+                <td colspan="5" class="text-center py-12 text-slate-500">Memuat data realisasi layanan...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="assets/js/charts.js"></script>
+  <script>
+    function formatNumber(num) {
+      if (num === null || num === undefined || isNaN(num)) return '0';
+      return Number(num).toLocaleString('id-ID');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '-';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    async function loadData(periode) {
+      try {
+        const url = 'api/get_rekapitulasi_layanan.php?periode=' + encodeURIComponent(periode || '') + '&t=' + Date.now();
+        const res = await fetch(url);
+        const data = await res.json();
+        
+        // Update Select
+        const sel = document.getElementById('rekapPeriodeSelect');
+        if (sel && data.available_periods && sel.dataset.populated !== 'true') {
+          sel.innerHTML = '';
+          data.available_periods.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.value;
+            opt.textContent = p.label;
+            if (p.value === data.periode) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          sel.dataset.populated = 'true';
+        }
+
+        // Badges
+        document.getElementById('rekapBadgeMode').textContent = data.periode_label || data.periode;
+        document.getElementById('rekapPeriodeLabelFooter').textContent = data.periode_label || data.periode;
+        document.getElementById('syncTime').textContent = 'Diperbarui: ' + new Date().toLocaleTimeString('id-ID') + ' WIB';
+
+        // KPI
+        const sm = data.summary;
+        document.getElementById('rekapTotalRealisasi').textContent = formatNumber(sm.total_realisasi);
+        document.getElementById('rekapBalikNama').textContent = formatNumber(sm.balik_nama);
+        const pct = sm.total_realisasi > 0 ? ((sm.balik_nama / sm.total_realisasi) * 100).toFixed(1) : 0;
+        document.getElementById('rekapBalikNamaPct').textContent = pct + '% dari total';
+        document.getElementById('rekapPenutupan').textContent = formatNumber(sm.total_penutupan);
+        document.getElementById('rekapTstCount').textContent = formatNumber(sm.tutup_sementara) + ' TST';
+        document.getElementById('rekapTttCount').textContent = formatNumber(sm.tutup_total) + ' TTL';
+        document.getElementById('rekapBukaKembali').textContent = formatNumber(sm.buka_kembali);
+
+        // Charts
+        if (window.HublangCharts) {
+          if (data.services_breakdown) window.HublangCharts.renderRekapServicesChart(data.services_breakdown);
+          if (data.trend) window.HublangCharts.renderRekapTrendChart(data.trend);
+        }
+
+        // Table
+        const tb = document.getElementById('rekapTransactionsTableBody');
+        document.getElementById('rekapTableCountBadge').textContent = (data.transactions ? data.transactions.length : 0) + ' Realisasi';
+
+        if (tb && data.transactions) {
+          const badgeClasses = {
+            'TST': 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+            'TTS': 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+            'TTT': 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+            'TTL': 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+            'BN':  'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+            'BKN': 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
+            'BK':  'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
+            'PK':  'bg-blue-500/15 text-blue-400 border-blue-500/30',
+            'PKN': 'bg-blue-500/15 text-blue-400 border-blue-500/30',
+            'PG':  'bg-purple-500/15 text-purple-400 border-purple-500/30',
+            'PL':  'bg-pink-500/15 text-pink-400 border-pink-500/30',
+            'GM':  'bg-teal-500/15 text-teal-400 border-teal-500/30'
+          };
+
+          tb.innerHTML = data.transactions.map(tx => {
+            const bClass = badgeClasses[tx.STPLYN_ID] || 'bg-slate-700/50 text-slate-300 border-slate-600/50';
+            return `
+              <tr class="hover:bg-slate-800/40 transition-colors border-b border-slate-800/60">
+                <td class="py-2 px-2.5 font-mono text-[11px] whitespace-nowrap text-cyan-400 font-semibold">
+                  ${escapeHtml(tx.NOREAL)}
+                  <div class="text-[10px] text-slate-400 font-normal">${escapeHtml(tx.TANGGAL)}</div>
+                </td>
+                <td class="py-2 px-2.5">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold border ${bClass} whitespace-nowrap">
+                    ${escapeHtml(tx.STPLYN_ID)} - ${escapeHtml(tx.NAMA_LAYANAN)}
+                  </span>
+                </td>
+                <td class="py-2 px-2.5 font-medium text-slate-200">
+                  <div class="font-bold text-xs text-white truncate max-w-[170px]" title="${escapeHtml(tx.NAMA_PELANGGAN)}">
+                    ${escapeHtml(tx.NAMA_PELANGGAN)}
+                  </div>
+                  <div class="text-[10px] font-mono text-slate-400">${escapeHtml(tx.NO_PDAM)}</div>
+                </td>
+                <td class="py-2 px-2.5 text-[11px] text-slate-300 whitespace-nowrap">
+                  ${escapeHtml(tx.NAMA_KELURAHAN)}
+                </td>
+                <td class="py-2 px-2.5 text-[11px] text-slate-400 truncate max-w-[200px]" title="${escapeHtml(tx.KETERANGAN)}">
+                  ${escapeHtml(tx.KETERANGAN)}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const sel = document.getElementById('rekapPeriodeSelect');
+      if (sel) {
+        sel.addEventListener('change', (e) => {
+          loadData(e.target.value);
+        });
+      }
+
+      // Theme toggle
+      const btn = document.getElementById('btnThemeToggle');
+      if (btn) {
+        btn.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          document.documentElement.classList.toggle('light', !isDark);
+          document.getElementById('themeIconLight').classList.toggle('hidden', !isDark);
+          document.getElementById('themeIconDark').classList.toggle('hidden', isDark);
+          if (window.HublangCharts) window.HublangCharts.updateTheme(isDark);
+        });
+      }
+
+      loadData('');
+    });
+  </script>
+</body>
+</html>
+

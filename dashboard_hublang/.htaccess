@@ -1,0 +1,19 @@
+# Nonaktifkan directory listing
+Options -Indexes
+
+# Blokir akses ke file sensitif (.env, .git, .sql, .log, dokumentasi, skrip)
+<FilesMatch "(^\.|^guide\.md$|\.(env|example|sql|log|bat)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Blokir akses ke folder tersembunyi (.git, .agent, dll)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule (^|/)\. - [F,L]
+</IfModule>
