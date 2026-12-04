@@ -6,6 +6,33 @@ import { calculateDistance } from "@/lib/haversine";
 import fs from "fs";
 import path from "path";
 
+function detectImageExtension(buffer: Buffer): ".jpg" | ".png" | ".webp" | null {
+  if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    return ".jpg";
+  }
+  if (
+    buffer.length >= 8 &&
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47 &&
+    buffer[4] === 0x0d &&
+    buffer[5] === 0x0a &&
+    buffer[6] === 0x1a &&
+    buffer[7] === 0x0a
+  ) {
+    return ".png";
+  }
+  if (
+    buffer.length >= 12 &&
+    buffer.subarray(0, 4).toString("ascii") === "RIFF" &&
+    buffer.subarray(8, 12).toString("ascii") === "WEBP"
+  ) {
+    return ".webp";
+  }
+  return null;
+}
+
 export async function POST(request: Request) {
   try {
     const session = await getServerSession(authOptions);
@@ -15,7 +42,11 @@ export async function POST(request: Request) {
 
     const { type, latitude, longitude, image_base64, isLembur, shift } = await request.json();
 
-    if (!latitude || !longitude || !image_base64) {
+    if (type !== "masuk" && type !== "pulang") {
+      return NextResponse.json({ error: "Tipe presensi tidak valid" }, { status: 400 });
+    }
+
+    if (typeof latitude !== "number" || typeof longitude !== "number" || typeof image_base64 !== "string" || !image_base64) {
       return NextResponse.json({ error: "Data tidak lengkap" }, { status: 400 });
     }
 
@@ -45,14 +76,24 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: `Anda berada di luar radius kantor (${Math.round(distance)}m > ${lokasi.radius}m)` }, { status: 400 });
     }
 
-    // 3. Process Image
-    const base64Data = image_base64.replace(/^data:image\/jpeg;base64,/, "");
+    // 3. Process Image (validasi ukuran maks 5MB & magic bytes)
+    const base64Data = image_base64.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, "");
+    const imageBuffer = Buffer.from(base64Data, "base64");
+    if (imageBuffer.length === 0 || imageBuffer.length > 5 * 1024 * 1024) {
+      return NextResponse.json({ error: "Ukuran foto presensi tidak valid (maksimal 5MB)" }, { status: 400 });
+    }
+
+    const detectedExt = detectImageExtension(imageBuffer);
+    if (!detectedExt) {
+      return NextResponse.json({ error: "Format foto tidak valid. Harap unggah gambar JPG, PNG, atau WebP." }, { status: 400 });
+    }
+
     const dateObj = new Date();
     const dateStr = dateObj.toISOString().split('T')[0];
     const timeStr = dateObj.toTimeString().split(' ')[0].replace(/:/g, '_');
     const id_pegawai = session.user.id_pegawai;
     
-    const fileName = `${type}_${id_pegawai}_${dateStr}_${timeStr}.png`;
+    const fileName = `${type}_${id_pegawai}_${dateStr}_${timeStr}${detectedExt}`;
     const publicDir = path.join(process.cwd(), 'public', 'foto');
     
     // Create directory if not exists
@@ -61,7 +102,7 @@ export async function POST(request: Request) {
     }
     
     const filePath = path.join(publicDir, fileName);
-    fs.writeFileSync(filePath, base64Data, 'base64');
+    fs.writeFileSync(filePath, imageBuffer);
     
     const relativeFilePath = `foto/${fileName}`;
 

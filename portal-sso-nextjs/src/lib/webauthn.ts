@@ -62,7 +62,11 @@ export function getRpConfig(request?: Request): { rpName: string; rpID: string; 
 }
 
 function getSecret(): string {
-  return process.env.NEXTAUTH_SECRET || "fallback_webauthn_secret";
+  const secret = process.env.NEXTAUTH_SECRET;
+  if (!secret) {
+    throw new Error("NEXTAUTH_SECRET wajib dikonfigurasi untuk WebAuthn/Face Auth");
+  }
+  return secret;
 }
 
 export function signWebAuthnPayload(payload: Record<string, unknown>, ttlSeconds: number): string {

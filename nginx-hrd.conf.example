@@ -8,6 +8,11 @@ server {
     server_name portal.perumdamktmgl.my.id _;
     client_max_body_size 25M;
 
+    # Security Headers
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
     # Redirect /presensi -> /presensi/ (dan sama untuk /kepegawaian, /tte) ditangani Next.js basePath
     location /presensi {
         proxy_pass http://127.0.0.1:3001;

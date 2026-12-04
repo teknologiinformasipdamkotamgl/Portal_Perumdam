@@ -187,13 +187,15 @@ services:
     container_name: hrd-dashboard-hublang
     restart: unless-stopped
     ports:
-      - "${HUBLANG_PORT:-3004}:80"
+      - "127.0.0.1:${HUBLANG_PORT:-3004}:80"
     environment:
       DB_HOST: ${HUBLANG_DB_HOST:-host.docker.internal}
       DB_PORT: ${HUBLANG_DB_PORT:-3306}
       DB_NAME: ${HUBLANG_DB_NAME:-simpadu}
       DB_USER: ${HUBLANG_DB_USER:-root}
       DB_PASS: ${HUBLANG_DB_PASS:-}
+      PORTAL_VERIFY_URL: http://portal-sso:3000/api/auth/verify?module=hublang
+      ALLOWED_ORIGIN: ${NEXT_PUBLIC_PORTAL_URL:-http://localhost:3000}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     networks:
@@ -213,7 +215,7 @@ services:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-xyz123}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-presensi}
     ports:
-      - "3307:3306"
+      - "127.0.0.1:3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     networks:
@@ -229,7 +231,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres123}
       POSTGRES_DB: ${POSTGRES_DB:-digital_signature_db}
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:

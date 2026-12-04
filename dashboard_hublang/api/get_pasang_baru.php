@@ -6,7 +6,9 @@
  */
 
 header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: *');
+require_once __DIR__ . '/config/auth.php';
+sendHublangCorsHeaders('GET, OPTIONS');
+requireHublangAuth(false);
 
 require_once __DIR__ . '/config/database.php';
 

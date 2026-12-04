@@ -4,9 +4,35 @@ import { ensureFaceTable, euclideanDistance, isValidDescriptor } from "@/lib/fac
 import { signWebAuthnPayload } from "@/lib/webauthn";
 
 const FACE_MATCH_THRESHOLD = 0.46;
+const RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000;
+const RATE_LIMIT_MAX_ATTEMPTS = 10;
+const faceAttemptStore = new Map<string, number[]>();
+
+function isRateLimited(key: string): boolean {
+  const now = Date.now();
+  const timestamps = (faceAttemptStore.get(key) || []).filter(
+    (ts) => now - ts < RATE_LIMIT_WINDOW_MS
+  );
+  if (timestamps.length >= RATE_LIMIT_MAX_ATTEMPTS) {
+    faceAttemptStore.set(key, timestamps);
+    return true;
+  }
+  timestamps.push(now);
+  faceAttemptStore.set(key, timestamps);
+  return false;
+}
 
 export async function POST(request: Request) {
   try {
+    const forwardedFor = request.headers.get("x-forwarded-for") || "";
+    const clientIp = forwardedFor.split(",")[0].trim() || request.headers.get("x-real-ip") || "unknown";
+    if (isRateLimited(`ip:${clientIp}`)) {
+      return NextResponse.json(
+        { error: "Terlalu banyak percobaan login wajah. Silakan coba lagi dalam beberapa menit." },
+        { status: 429, headers: { "Retry-After": "300" } }
+      );
+    }
+
     await ensureFaceTable();
     const body = await request.json();
     if (!isValidDescriptor(body.descriptor)) {
@@ -14,6 +40,12 @@ export async function POST(request: Request) {
     }
 
     const username = typeof body.username === "string" ? body.username.trim() : "";
+    if (username && isRateLimited(`user:${username.toLowerCase()}`)) {
+      return NextResponse.json(
+        { error: "Terlalu banyak percobaan untuk akun ini. Silakan coba lagi nanti." },
+        { status: 429, headers: { "Retry-After": "300" } }
+      );
+    }
 
     let candidateUserIds: number[] | null = null;
     if (username) {
