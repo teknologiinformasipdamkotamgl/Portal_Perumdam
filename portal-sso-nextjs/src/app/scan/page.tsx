@@ -9,6 +9,7 @@ import {
   HelpCircle, StopCircle, SwitchCamera
 } from "lucide-react";
 import Link from "next/link";
+import ThemeToggle from "@/components/ThemeToggle";
 import { PRESENSI_URL } from "@/lib/urls";
 import { 
   lookupPegawaiByQrOrNik, 
@@ -330,6 +331,7 @@ export default function PosScanPage() {
           </div>
 
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             <div className="hidden sm:flex flex-col text-right">
               <span className="text-xs font-bold text-white">
                 {new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })} WIB

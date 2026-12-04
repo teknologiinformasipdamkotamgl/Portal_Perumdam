@@ -555,12 +555,12 @@ export default function PegawaiDashboard() {
             <Loader2 size={26} className="animate-spin text-cyan-400" />
           </div>
         ) : statusHariIni.status === "Lembur Selesai" ? (
-          <div className="bg-slate-900/90 border border-slate-800/90 rounded-3xl p-6 flex flex-col items-center justify-center gap-2 text-center shadow-lg">
-            <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mb-1 shadow-md">
+          <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800/90 rounded-3xl p-6 flex flex-col items-center justify-center gap-2 text-center shadow-md dark:shadow-lg transition-colors">
+            <div className="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-500/20 border border-emerald-200 dark:border-emerald-500/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-1 shadow-xs">
               <i className="fas fa-check text-2xl font-bold"></i>
             </div>
-            <h3 className="font-bold text-white text-lg">Semua Presensi Hari Ini Selesai</h3>
-            <p className="text-xs text-slate-400 font-medium">Terima kasih atas dedikasi dan kerja ekstra Anda hari ini.</p>
+            <h3 className="font-bold text-slate-900 dark:text-white text-lg">Semua Presensi Hari Ini Selesai</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Terima kasih atas dedikasi dan kerja ekstra Anda hari ini.</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -595,12 +595,12 @@ export default function PegawaiDashboard() {
 
             {statusHariIni.status === "Pekerjaan Selesai" && (
               <div className="space-y-3">
-                <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 flex flex-col items-center justify-center gap-1.5 text-center shadow-lg">
-                  <div className="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mb-1">
+                <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 flex flex-col items-center justify-center gap-1.5 text-center shadow-md dark:shadow-lg transition-colors">
+                  <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-500/20 border border-emerald-200 dark:border-emerald-500/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-1">
                     <i className="fas fa-check text-xl font-bold"></i>
                   </div>
-                  <h3 className="font-bold text-white text-base">Presensi Utama Selesai</h3>
-                  <p className="text-xs text-slate-400 font-medium">Anda dapat memulai lembur jika ada surat perintah/jadwal.</p>
+                  <h3 className="font-bold text-slate-900 dark:text-white text-base">Presensi Utama Selesai</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Anda dapat memulai lembur jika ada surat perintah/jadwal.</p>
                 </div>
                 <Link 
                   href="/pegawai/presensi?type=masuk_lembur" 

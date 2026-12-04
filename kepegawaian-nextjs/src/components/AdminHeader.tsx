@@ -30,13 +30,11 @@ export default function AdminHeader({
 
   // Initialize theme from localStorage or document
   useEffect(() => {
-    const saved = localStorage.getItem("perumdam-theme") as "dark" | "light" | null;
-    if (saved) {
-      setTheme(saved);
-      document.documentElement.setAttribute("data-theme", saved);
-    } else {
-      document.documentElement.setAttribute("data-theme", "dark");
-    }
+    const saved = (localStorage.getItem("perumdam-theme") as "dark" | "light" | null) || "dark";
+    setTheme(saved);
+    document.documentElement.setAttribute("data-theme", saved);
+    document.documentElement.classList.toggle("dark", saved === "dark");
+    document.documentElement.classList.toggle("light", saved === "light");
   }, []);
 
   // Close dropdown on outside click
@@ -55,6 +53,8 @@ export default function AdminHeader({
     setTheme(next);
     localStorage.setItem("perumdam-theme", next);
     document.documentElement.setAttribute("data-theme", next);
+    document.documentElement.classList.toggle("dark", next === "dark");
+    document.documentElement.classList.toggle("light", next === "light");
   };
 
   const apps = [
