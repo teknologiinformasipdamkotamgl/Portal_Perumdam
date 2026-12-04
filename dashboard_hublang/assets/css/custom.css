@@ -127,13 +127,15 @@ html:not(.dark) .nav-tab-btn.bg-emerald-950\/90 {
 
 /* Header Right Buttons & Clock */
 html:not(.dark) #btnDurationMenu,
-html:not(.dark) #btnThemeToggle {
+html:not(.dark) #btnThemeToggle,
+html:not(.dark) #btnBackToPortal {
   background-color: #ffffff !important;
   border-color: #cbd5e1 !important;
   color: #0369a1 !important;
 }
 html:not(.dark) #btnDurationMenu:hover,
-html:not(.dark) #btnThemeToggle:hover {
+html:not(.dark) #btnThemeToggle:hover,
+html:not(.dark) #btnBackToPortal:hover {
   background-color: #f8fafc !important;
 }
 html:not(.dark) #headerTime {
