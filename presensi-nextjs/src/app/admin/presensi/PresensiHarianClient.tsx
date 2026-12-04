@@ -460,15 +460,15 @@ export default function PresensiHarianClient({
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">Total Pegawai</span>
-            <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 group-hover:scale-110 transition-transform">
+            <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-600 dark:text-cyan-400 group-hover:scale-110 transition-transform">
               <Users className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-black text-white font-mono">{statusCounts.all}</span>
+            <span className="text-2xl font-black text-[var(--text-primary)] font-mono">{statusCounts.all}</span>
             <span className="text-xs text-[var(--text-muted)]">orang</span>
           </div>
-          <p className="text-[10px] text-cyan-400 mt-1 flex items-center gap-1">
+          <p className="text-[10px] text-cyan-600 dark:text-cyan-400 mt-1 flex items-center gap-1 font-medium">
             <span>Lihat semua</span>
             <ChevronRight className="w-3 h-3" />
           </p>
@@ -486,17 +486,17 @@ export default function PresensiHarianClient({
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">Tepat Waktu</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform">
+            <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-black text-emerald-400 font-mono">{statusCounts.hadir}</span>
-            <span className="text-xs text-emerald-500/80 font-semibold">
+            <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono">{statusCounts.hadir}</span>
+            <span className="text-xs text-emerald-700 dark:text-emerald-500/80 font-semibold">
               {statusCounts.all > 0 ? `${Math.round((statusCounts.hadir / statusCounts.all) * 100)}%` : "0%"}
             </span>
           </div>
-          <p className="text-[10px] text-emerald-400 mt-1 flex items-center gap-1">
+          <p className="text-[10px] text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1 font-medium">
             <span>Filter hadir</span>
             <ChevronRight className="w-3 h-3" />
           </p>
@@ -514,15 +514,15 @@ export default function PresensiHarianClient({
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">Terlambat</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 group-hover:scale-110 transition-transform">
+            <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400 group-hover:scale-110 transition-transform">
               <Clock className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-black text-amber-400 font-mono">{statusCounts.terlambat}</span>
-            <span className="text-xs text-amber-500/80">pegawai</span>
+            <span className="text-2xl font-black text-amber-600 dark:text-amber-400 font-mono">{statusCounts.terlambat}</span>
+            <span className="text-xs text-amber-700 dark:text-amber-500/80 font-medium">pegawai</span>
           </div>
-          <p className="text-[10px] text-amber-400 mt-1 flex items-center gap-1">
+          <p className="text-[10px] text-amber-600 dark:text-amber-400 mt-1 flex items-center gap-1 font-medium">
             <span>Filter terlambat</span>
             <ChevronRight className="w-3 h-3" />
           </p>
@@ -540,15 +540,15 @@ export default function PresensiHarianClient({
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">Belum Presensi</span>
-            <div className="w-8 h-8 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 group-hover:scale-110 transition-transform">
+            <div className="w-8 h-8 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform">
               <UserX className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-black text-rose-400 font-mono">{statusCounts.belumPresensi}</span>
-            <span className="text-xs text-rose-500/80">belum absen</span>
+            <span className="text-2xl font-black text-rose-600 dark:text-rose-400 font-mono">{statusCounts.belumPresensi}</span>
+            <span className="text-xs text-rose-700 dark:text-rose-500/80 font-medium">belum absen</span>
           </div>
-          <p className="text-[10px] text-rose-400 mt-1 flex items-center gap-1">
+          <p className="text-[10px] text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium">
             <span>Pantau absensi</span>
             <ChevronRight className="w-3 h-3" />
           </p>
@@ -566,15 +566,15 @@ export default function PresensiHarianClient({
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">Izin / Cuti</span>
-            <div className="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 group-hover:scale-110 transition-transform">
+            <div className="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform">
               <FileText className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-black text-indigo-400 font-mono">{statusCounts.izin}</span>
-            <span className="text-xs text-indigo-500/80">pengajuan</span>
+            <span className="text-2xl font-black text-indigo-600 dark:text-indigo-400 font-mono">{statusCounts.izin}</span>
+            <span className="text-xs text-indigo-700 dark:text-indigo-500/80 font-medium">pengajuan</span>
           </div>
-          <p className="text-[10px] text-indigo-400 mt-1 flex items-center gap-1">
+          <p className="text-[10px] text-indigo-600 dark:text-indigo-400 mt-1 flex items-center gap-1 font-medium">
             <span>Lihat izin</span>
             <ChevronRight className="w-3 h-3" />
           </p>
@@ -700,7 +700,7 @@ export default function PresensiHarianClient({
           className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shadow-sm ${
             kategori === "all"
               ? "bg-blue-600 text-white shadow-blue-500/20 shadow-md"
-              : "bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60"
+              : "bg-white dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60"
           }`}
         >
           <span>📊</span>
@@ -713,7 +713,7 @@ export default function PresensiHarianClient({
           className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shadow-sm ${
             kategori === "kantor"
               ? "bg-blue-600 text-white shadow-blue-500/20 shadow-md"
-              : "bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60"
+              : "bg-white dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60"
           }`}
         >
           <span>🏢</span>
@@ -726,7 +726,7 @@ export default function PresensiHarianClient({
           className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shadow-sm ${
             kategori === "satpam"
               ? "bg-blue-600 text-white shadow-blue-500/20 shadow-md"
-              : "bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60"
+              : "bg-white dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60"
           }`}
         >
           <span>👮</span>
@@ -739,7 +739,7 @@ export default function PresensiHarianClient({
           className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shadow-sm ${
             kategori === "sumber"
               ? "bg-blue-600 text-white shadow-blue-500/20 shadow-md"
-              : "bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60"
+              : "bg-white dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60"
           }`}
         >
           <span>💧</span>
@@ -752,7 +752,7 @@ export default function PresensiHarianClient({
           className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shadow-sm ${
             kategori === "izin"
               ? "bg-blue-600 text-white shadow-blue-500/20 shadow-md"
-              : "bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60"
+              : "bg-white dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60"
           }`}
         >
           <span>📝</span>
@@ -765,13 +765,13 @@ export default function PresensiHarianClient({
           className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shadow-sm ${
             kategori === "event"
               ? "bg-blue-600 text-white shadow-blue-500/20 shadow-md"
-              : "bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60"
+              : "bg-white dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60"
           }`}
         >
           <span>🎉</span>
           <span>Event</span>
           {eventRows.length > 0 && (
-            <span className="px-1.5 py-0.2 rounded-full bg-cyan-500/20 text-cyan-400 text-[10px] font-mono">
+            <span className="px-1.5 py-0.2 rounded-full bg-cyan-500/20 text-cyan-700 dark:text-cyan-400 text-[10px] font-mono">
               {eventRows.length}
             </span>
           )}
@@ -779,7 +779,7 @@ export default function PresensiHarianClient({
 
         <Link
           href={`/admin/presensi/bulanan?month=${dateFrom.substring(0, 7)}`}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60 transition-all shadow-sm"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60 transition-all shadow-sm"
         >
           <span>📈</span>
           <span>Rekap</span>
@@ -787,7 +787,7 @@ export default function PresensiHarianClient({
 
         <Link
           href={`/admin/izin?month=${dateFrom.substring(0, 7)}`}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60 transition-all shadow-sm"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60 transition-all shadow-sm"
         >
           <span>📈</span>
           <span>Izin/Cuti</span>
@@ -795,16 +795,16 @@ export default function PresensiHarianClient({
       </div>
 
       {/* BARIS 2: Banner Rentang Tanggal (Sesuai Gambar Legacy) */}
-      <div className="px-4 py-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80 text-xs font-medium text-slate-300 flex items-center justify-between shadow-inner">
+      <div className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center justify-between shadow-inner">
         <div className="flex items-center gap-2">
           <span>📅</span>
           <span>
-            Presensi Tanggal: <strong className="text-white">{formatDateIndo(dateFrom)}</strong> sampai{" "}
-            <strong className="text-white">{formatDateIndo(dateTo)}</strong>
+            Presensi Tanggal: <strong className="text-slate-900 dark:text-white">{formatDateIndo(dateFrom)}</strong> sampai{" "}
+            <strong className="text-slate-900 dark:text-white">{formatDateIndo(dateTo)}</strong>
           </span>
         </div>
-        <div className="text-[11px] text-slate-400">
-          Total Tampil: <strong className="text-cyan-400 font-semibold">{kategori === "event" ? eventRows.length : displayedRows.length}</strong> Data
+        <div className="text-[11px] text-slate-600 dark:text-slate-400">
+          Total Tampil: <strong className="text-cyan-700 dark:text-cyan-400 font-semibold">{kategori === "event" ? eventRows.length : displayedRows.length}</strong> Data
         </div>
       </div>
 
@@ -817,12 +817,14 @@ export default function PresensiHarianClient({
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
               statusFilter === "all"
                 ? "bg-blue-600 text-white shadow-blue-500/20 shadow-md"
-                : "bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60"
+                : "bg-white dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60"
             }`}
           >
             <span>📊</span>
             <span>Semua Status</span>
-            <span className="ml-1 px-1.5 py-0.2 rounded-full bg-white/20 text-[10px] font-mono">
+            <span className={`ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+              statusFilter === "all" ? "bg-white/20 text-white" : "bg-slate-200 dark:bg-white/15 text-slate-700 dark:text-slate-200"
+            }`}>
               {statusCounts.all}
             </span>
           </button>
@@ -833,12 +835,14 @@ export default function PresensiHarianClient({
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
               statusFilter === "belum-presensi"
                 ? "bg-rose-600 text-white shadow-rose-500/20 shadow-md"
-                : "bg-slate-800/80 hover:bg-rose-950/40 text-slate-300 hover:text-rose-300 border border-slate-700/60 hover:border-rose-500/40"
+                : "bg-white dark:bg-slate-800/80 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-700 dark:text-slate-300 hover:text-rose-700 dark:hover:text-rose-300 border border-slate-200 dark:border-slate-700/60 hover:border-rose-400/50"
             }`}
           >
             <span>❌</span>
             <span>Belum Presensi</span>
-            <span className="ml-1 px-1.5 py-0.2 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-mono">
+            <span className={`ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+              statusFilter === "belum-presensi" ? "bg-white/20 text-white" : "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+            }`}>
               {statusCounts.belumPresensi}
             </span>
           </button>
@@ -849,12 +853,14 @@ export default function PresensiHarianClient({
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
               statusFilter === "izin"
                 ? "bg-amber-600 text-white shadow-amber-500/20 shadow-md"
-                : "bg-slate-800/80 hover:bg-amber-950/40 text-slate-300 hover:text-amber-300 border border-slate-700/60 hover:border-amber-500/40"
+                : "bg-white dark:bg-slate-800/80 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-slate-700 dark:text-slate-300 hover:text-amber-700 dark:hover:text-amber-300 border border-slate-200 dark:border-slate-700/60 hover:border-amber-400/50"
             }`}
           >
             <span>📝</span>
             <span>Izin</span>
-            <span className="ml-1 px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-mono">
+            <span className={`ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+              statusFilter === "izin" ? "bg-white/20 text-white" : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+            }`}>
               {statusCounts.izin}
             </span>
           </button>
@@ -865,12 +871,14 @@ export default function PresensiHarianClient({
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
               statusFilter === "hadir"
                 ? "bg-emerald-600 text-white shadow-emerald-500/20 shadow-md"
-                : "bg-slate-800/80 hover:bg-emerald-950/40 text-slate-300 hover:text-emerald-300 border border-slate-700/60 hover:border-emerald-500/40"
+                : "bg-white dark:bg-slate-800/80 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-300 border border-slate-200 dark:border-slate-700/60 hover:border-emerald-400/50"
             }`}
           >
             <span>✅</span>
             <span>Hadir</span>
-            <span className="ml-1 px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-mono">
+            <span className={`ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+              statusFilter === "hadir" ? "bg-white/20 text-white" : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+            }`}>
               {statusCounts.hadir}
             </span>
           </button>
@@ -881,12 +889,14 @@ export default function PresensiHarianClient({
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
               statusFilter === "terlambat"
                 ? "bg-amber-600 text-white shadow-amber-500/20 shadow-md"
-                : "bg-slate-800/80 hover:bg-amber-950/40 text-slate-300 hover:text-amber-300 border border-slate-700/60 hover:border-amber-500/40"
+                : "bg-white dark:bg-slate-800/80 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-slate-700 dark:text-slate-300 hover:text-amber-700 dark:hover:text-amber-300 border border-slate-200 dark:border-slate-700/60 hover:border-amber-400/50"
             }`}
           >
             <span>⏰</span>
             <span>Terlambat</span>
-            <span className="ml-1 px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-mono">
+            <span className={`ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+              statusFilter === "terlambat" ? "bg-white/20 text-white" : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+            }`}>
               {statusCounts.terlambat}
             </span>
           </button>
@@ -897,12 +907,14 @@ export default function PresensiHarianClient({
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
               statusFilter === "pulang-awal"
                 ? "bg-orange-600 text-white shadow-orange-500/20 shadow-md"
-                : "bg-slate-800/80 hover:bg-orange-950/40 text-slate-300 hover:text-orange-300 border border-slate-700/60 hover:border-orange-500/40"
+                : "bg-white dark:bg-slate-800/80 hover:bg-orange-50 dark:hover:bg-orange-950/40 text-slate-700 dark:text-slate-300 hover:text-orange-700 dark:hover:text-orange-300 border border-slate-200 dark:border-slate-700/60 hover:border-orange-400/50"
             }`}
           >
             <span>🏃</span>
             <span>Pulang Awal</span>
-            <span className="ml-1 px-1.5 py-0.2 rounded-full bg-orange-500/20 text-orange-300 text-[10px] font-mono">
+            <span className={`ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+              statusFilter === "pulang-awal" ? "bg-white/20 text-white" : "bg-orange-500/15 text-orange-700 dark:text-orange-300"
+            }`}>
               {statusCounts.pulangAwal}
             </span>
           </button>
@@ -1063,7 +1075,7 @@ export default function PresensiHarianClient({
                             <div>
                               <div className="font-semibold text-[var(--text-primary)] leading-tight">{r.nama}</div>
                               <div className="text-[11px] text-[var(--text-muted)] mt-0.5 flex items-center gap-1.5 flex-wrap">
-                                <span className="font-medium text-slate-300">{r.jabatan}</span>
+                                <span className="font-medium text-slate-600 dark:text-slate-300">{r.jabatan}</span>
                                 <span>•</span>
                                 <span>{r.bagian}</span>
                                 {r.nik && <span className="font-mono text-[10px]">({r.nik})</span>}
@@ -1075,15 +1087,15 @@ export default function PresensiHarianClient({
                         {/* Kelompok Kerja */}
                         <td className="py-3 px-4">
                           {r.kategori_pegawai === "satpam" ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/10 text-violet-400 border border-violet-500/20">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/10 text-violet-700 dark:text-violet-400 border border-violet-500/20">
                               👮 Satpam
                             </span>
                           ) : r.kategori_pegawai === "sumber" ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-500/20">
                               💧 Sumber
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                               🏢 Kantor
                             </span>
                           )}
@@ -1097,9 +1109,9 @@ export default function PresensiHarianClient({
                         {/* Jam Masuk */}
                         <td className="py-3 px-4 text-center font-mono font-semibold">
                           {r.jam_masuk ? (
-                            <span className="text-white">{r.jam_masuk}</span>
+                            <span className="text-slate-900 dark:text-white">{r.jam_masuk}</span>
                           ) : (
-                            <span className="text-rose-400/80 text-[11px]">-</span>
+                            <span className="text-rose-600 dark:text-rose-400/80 text-[11px]">-</span>
                           )}
                         </td>
 
@@ -1113,11 +1125,11 @@ export default function PresensiHarianClient({
                           {isBelumPresensi ? (
                             <span className="text-[var(--text-muted)] text-[11px]">-</span>
                           ) : isLate ? (
-                            <span className="font-bold text-rose-400 text-xs">
+                            <span className="font-bold text-rose-600 dark:text-rose-400 text-xs">
                               {formatDuration(r.terlambat_detik)}
                             </span>
                           ) : r.jam_masuk ? (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                               On Time
                             </span>
                           ) : (
@@ -1128,7 +1140,7 @@ export default function PresensiHarianClient({
                         {/* Jam Pulang */}
                         <td className="py-3 px-4 text-center font-mono">
                           {r.jam_keluar ? (
-                            <span className="text-white font-semibold">{r.jam_keluar}</span>
+                            <span className="text-slate-900 dark:text-white font-semibold">{r.jam_keluar}</span>
                           ) : (
                             <span className="text-[var(--text-muted)] text-[11px]">-</span>
                           )}
@@ -1142,22 +1154,22 @@ export default function PresensiHarianClient({
                         {/* Status Kehadiran (Badge) */}
                         <td className="py-3 px-4 text-center">
                           {isBelumPresensi ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30">
                               ❌ Belum Presensi
                             </span>
                           ) : r.status === "izin" ? (
                             <span
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30"
                               title={r.keterangan || "Izin"}
                             >
                               📝 {r.keterangan || "Izin"}
                             </span>
                           ) : isLate ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
                               ⏰ Terlambat
                             </span>
                           ) : isEarly ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-orange-500/15 text-orange-400 border border-orange-500/30">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-orange-500/15 text-orange-700 dark:text-orange-400 border border-orange-500/30">
                               🏃 Pulang Awal
                             </span>
                           ) : (
