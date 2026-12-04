@@ -22,7 +22,8 @@ import {
   CheckCircle2,
   Sparkles,
   Smartphone,
-  QrCode
+  QrCode,
+  BarChart3
 } from "lucide-react";
 
 interface PortalPageProps {
@@ -119,6 +120,19 @@ export default async function PortalDashboard({ searchParams }: PortalPageProps)
         iconBg: "bg-amber-500/10 text-amber-400 border border-amber-500/20",
         features: ["Scan QR ID Karyawan", "Konfirmasi Dinas Luar & Pribadi", "Konfirmasi Mulai & Selesai Lembur"],
         icon: <QrCode className="h-6 w-6 text-amber-400" />,
+      };
+    }
+
+    if (key.includes("hublang") || key.includes("simpadu")) {
+      return {
+        tag: "SIMPADU Live",
+        port: "Port 3004",
+        description: "Dashboard analitik pelayanan pelanggan, pasang baru, tutup total, pembacaan meter, serta realisasi DRD vs anggaran.",
+        badgeTheme: "bg-sky-500/10 text-sky-400 border-sky-500/30",
+        cardTheme: "hover:border-sky-500/50 hover:shadow-sky-500/10 group-hover:text-sky-400",
+        iconBg: "bg-sky-500/10 text-sky-400 border border-sky-500/20",
+        features: ["Rekap Layanan & Pelanggan", "DRD vs Target Anggaran", "Mode Kiosk TV & Mobile"],
+        icon: <BarChart3 className="h-6 w-6 text-sky-400" />,
       };
     }
 

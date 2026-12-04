@@ -15,7 +15,8 @@ import {
   Shield,
   Check,
   Layers,
-  Sparkles
+  Sparkles,
+  BarChart3
 } from "lucide-react";
 
 type RoleAccess = {
@@ -38,6 +39,7 @@ function renderModuleIcon(iconName: string | null, className: string = "w-6 h-6"
   if (key.includes("user") || key.includes("pegawai")) return <Users className={className} />;
   if (key.includes("file") || key.includes("tte") || key.includes("dokumen")) return <FileText className={className} />;
   if (key.includes("qr") || key.includes("scan") || key.includes("pos")) return <QrCode className={className} />;
+  if (key.includes("hublang") || key.includes("chart") || key.includes("bar")) return <BarChart3 className={className} />;
   return <LayoutGrid className={className} />;
 }
 
