@@ -106,6 +106,8 @@ function initSwiper() {
     fadeEffect: {
       crossFade: true
     },
+    noSwiping: true,
+    noSwipingClass: 'swiper-no-swiping',
     // Autoplay dikendalikan sepenuhnya oleh Master Kiosk Timer agar tidak macet oleh kursor mouse
     autoplay: false,
     pagination: {

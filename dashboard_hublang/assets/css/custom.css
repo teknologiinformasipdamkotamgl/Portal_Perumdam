@@ -27,6 +27,12 @@
 .swiper-slide {
   height: 100%;
   box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Light mode border for mobile nav row */
+html:not(.dark) header nav {
+  border-top-color: #e2e8f0 !important;
 }
 
 /* Kiosk Progress Bar */
