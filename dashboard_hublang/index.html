@@ -18,11 +18,13 @@
   <script>
     (function() {
       try {
-        const savedTheme = localStorage.getItem('hublang_theme');
+        const savedTheme = localStorage.getItem('perumdam-theme') || localStorage.getItem('hublang_theme');
         if (savedTheme === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
           document.documentElement.classList.remove('dark');
           document.documentElement.classList.add('light');
         } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
           document.documentElement.classList.add('dark');
           document.documentElement.classList.remove('light');
         }

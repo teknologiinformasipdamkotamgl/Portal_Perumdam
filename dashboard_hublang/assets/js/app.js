@@ -1527,17 +1527,26 @@ function applyTheme(theme) {
 
 function setupThemeToggle() {
   const btnThemeToggle = document.getElementById('btnThemeToggle');
-  const savedTheme = localStorage.getItem('hublang_theme') || 'dark';
+  const savedTheme = localStorage.getItem('perumdam-theme') || localStorage.getItem('hublang_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', savedTheme);
   applyTheme(savedTheme);
 
   if (btnThemeToggle) {
     btnThemeToggle.addEventListener('click', () => {
       const isCurrentlyDark = document.documentElement.classList.contains('dark');
       const newTheme = isCurrentlyDark ? 'light' : 'dark';
-      localStorage.setItem('hublang_theme', newTheme);
+      localStorage.setItem('perumdam-theme', newTheme);
+      document.documentElement.setAttribute('data-theme', newTheme);
       applyTheme(newTheme);
     });
   }
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'perumdam-theme' && (e.newValue === 'light' || e.newValue === 'dark')) {
+      document.documentElement.setAttribute('data-theme', e.newValue);
+      applyTheme(e.newValue);
+    }
+  });
 }
 
 // ==========================================
