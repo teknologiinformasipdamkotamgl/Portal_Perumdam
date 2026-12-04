@@ -1,5 +1,5 @@
 import { getServerSession } from "next-auth/next";
-import { authOptions } from "../api/auth/[...nextauth]/route";
+import { authOptions } from "@/lib/auth-options";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Users, LayoutGrid, LogOut, Droplets, UserSquare2, Building2, Briefcase, Network, ChevronLeft, ShieldCheck } from "lucide-react";

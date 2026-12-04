@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getServerSession } from "next-auth/next";
 import { verifyRegistrationResponse } from "@simplewebauthn/server";
-import { authOptions } from "../../[...nextauth]/route";
+import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/prisma";
 import { ensurePasskeysTable, getRpConfig, verifyWebAuthnPayload } from "@/lib/webauthn";
 
