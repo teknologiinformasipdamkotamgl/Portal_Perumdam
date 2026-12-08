@@ -35,6 +35,38 @@ function formatPeriodLabel($str, $bulanIndo) {
     return $str;
 }
 
+// Mapping kode kerusakan SIMPADU ke keterangan lengkap
+function formatKerusakanLabel($rawCode) {
+    $clean = strtoupper(trim((string)$rawCode));
+    if ($clean === '') {
+        return 'Lain-lain';
+    }
+    $compact = preg_replace('/\s+/', ' ', $clean);
+    $noSpace = str_replace(' ', '', $compact);
+
+    $map = [
+        'PDB'               => 'Pipa Dinas Bocor',
+        'ATM'               => 'Air Tidak Mengalir',
+        'TIDAK NORMAL'      => 'Meter Tidak Normal',
+        'ATL'               => 'Air Tidak Lancar',
+        'METER MACET'       => 'Meter Macet',
+        'PPB'               => 'Pipa Persil Bocor',
+        'KRAN'              => 'Ganti Stopkran',
+        'GM'                => 'Ganti Meter',
+        'STOP KRAN/KOPLING' => 'Ganti Stopkran / Kopling',
+        'STOPKRAN/KOPLING'  => 'Ganti Stopkran / Kopling',
+        'BURAM'             => 'Meter Buram',
+    ];
+
+    if (isset($map[$compact])) {
+        return $map[$compact];
+    }
+    if (isset($map[$noSpace])) {
+        return $map[$noSpace];
+    }
+    return $rawCode;
+}
+
 // Color palette mapping untuk badge dan chart
 function getServiceColor($code) {
     $colors = [
@@ -211,7 +243,8 @@ if ($pdo) {
             $persenSelesai = $total > 0 ? round(($sudah / $total) * 100, 1) : 0;
 
             $laporanKerusakan[] = [
-                'kerusakan'        => $row['kerusakan'],
+                'kode_kerusakan'   => $row['kerusakan'],
+                'kerusakan'        => formatKerusakanLabel($row['kerusakan']),
                 'sudah_dikerjakan' => $sudah,
                 'belum_dikerjakan' => $belum,
                 'total_pelayanan'  => $total,
@@ -349,6 +382,11 @@ if ($pdo) {
         $stmt = $pdo->prepare($sqlLkDetail);
         $stmt->execute([':p' => "$currentPeriode%"]);
         $laporanKerusakanDetail = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($laporanKerusakanDetail as &$detRow) {
+            $detRow['KODE_KERUSAKAN'] = $detRow['KERUSAKAN'];
+            $detRow['KERUSAKAN'] = formatKerusakanLabel($detRow['KERUSAKAN']);
+        }
+        unset($detRow);
 
         $executionTime = round((microtime(true) - $startTime) * 1000, 2);
 
@@ -443,14 +481,14 @@ echo json_encode([
         'jumlah_jenis' => 8
     ],
     'laporan_kerusakan' => [
-        ['kerusakan' => 'GM', 'sudah_dikerjakan' => 253, 'belum_dikerjakan' => 6, 'total_pelayanan' => 259, 'persen_selesai' => 97.7],
-        ['kerusakan' => 'PDB', 'sudah_dikerjakan' => 148, 'belum_dikerjakan' => 0, 'total_pelayanan' => 148, 'persen_selesai' => 100.0],
-        ['kerusakan' => 'PPB', 'sudah_dikerjakan' => 57, 'belum_dikerjakan' => 0, 'total_pelayanan' => 57, 'persen_selesai' => 100.0],
-        ['kerusakan' => 'ATL', 'sudah_dikerjakan' => 53, 'belum_dikerjakan' => 0, 'total_pelayanan' => 53, 'persen_selesai' => 100.0],
-        ['kerusakan' => 'TIDAK NORMAL', 'sudah_dikerjakan' => 50, 'belum_dikerjakan' => 1, 'total_pelayanan' => 51, 'persen_selesai' => 98.0],
-        ['kerusakan' => 'ATM', 'sudah_dikerjakan' => 48, 'belum_dikerjakan' => 0, 'total_pelayanan' => 48, 'persen_selesai' => 100.0],
-        ['kerusakan' => 'METER MACET', 'sudah_dikerjakan' => 39, 'belum_dikerjakan' => 0, 'total_pelayanan' => 39, 'persen_selesai' => 100.0],
-        ['kerusakan' => 'KRAN', 'sudah_dikerjakan' => 26, 'belum_dikerjakan' => 0, 'total_pelayanan' => 26, 'persen_selesai' => 100.0]
+        ['kode_kerusakan' => 'GM', 'kerusakan' => 'Ganti Meter', 'sudah_dikerjakan' => 253, 'belum_dikerjakan' => 6, 'total_pelayanan' => 259, 'persen_selesai' => 97.7],
+        ['kode_kerusakan' => 'PDB', 'kerusakan' => 'Pipa Dinas Bocor', 'sudah_dikerjakan' => 148, 'belum_dikerjakan' => 0, 'total_pelayanan' => 148, 'persen_selesai' => 100.0],
+        ['kode_kerusakan' => 'PPB', 'kerusakan' => 'Pipa Persil Bocor', 'sudah_dikerjakan' => 57, 'belum_dikerjakan' => 0, 'total_pelayanan' => 57, 'persen_selesai' => 100.0],
+        ['kode_kerusakan' => 'ATL', 'kerusakan' => 'Air Tidak Lancar', 'sudah_dikerjakan' => 53, 'belum_dikerjakan' => 0, 'total_pelayanan' => 53, 'persen_selesai' => 100.0],
+        ['kode_kerusakan' => 'TIDAK NORMAL', 'kerusakan' => 'Meter Tidak Normal', 'sudah_dikerjakan' => 50, 'belum_dikerjakan' => 1, 'total_pelayanan' => 51, 'persen_selesai' => 98.0],
+        ['kode_kerusakan' => 'ATM', 'kerusakan' => 'Air Tidak Mengalir', 'sudah_dikerjakan' => 48, 'belum_dikerjakan' => 0, 'total_pelayanan' => 48, 'persen_selesai' => 100.0],
+        ['kode_kerusakan' => 'METER MACET', 'kerusakan' => 'Meter Macet', 'sudah_dikerjakan' => 39, 'belum_dikerjakan' => 0, 'total_pelayanan' => 39, 'persen_selesai' => 100.0],
+        ['kode_kerusakan' => 'KRAN', 'kerusakan' => 'Ganti Stopkran', 'sudah_dikerjakan' => 26, 'belum_dikerjakan' => 0, 'total_pelayanan' => 26, 'persen_selesai' => 100.0]
     ],
     'trend' => [
         'labels' => ['02/05', '05/05', '06/05', '08/05', '12/05', '14/05', '19/05', '20/05'],
@@ -470,7 +508,8 @@ echo json_encode([
             'NO_PERMOHONAN' => 'LK25050081',
             'TANGGAL' => '2025-05-20',
             'NO_PDAM' => '33072454',
-            'KERUSAKAN' => 'GM',
+            'KODE_KERUSAKAN' => 'GM',
+            'KERUSAKAN' => 'Ganti Meter',
             'NAMA_PELANGGAN' => 'NY. BUDIYANA',
             'NAMA_KELURAHAN' => 'REJOWINANGUN SELATAN',
             'KETERANGAN' => 'Ganti meter air pelanggan',
@@ -483,7 +522,8 @@ echo json_encode([
             'NO_PERMOHONAN' => 'LK25050081',
             'TANGGAL' => '2025-05-20',
             'NO_PDAM' => '33072454',
-            'KERUSAKAN' => 'GM',
+            'KODE_KERUSAKAN' => 'GM',
+            'KERUSAKAN' => 'Ganti Meter',
             'NAMA_PELANGGAN' => 'NY. BUDIYANA',
             'NAMA_KELURAHAN' => 'REJOWINANGUN SELATAN',
             'KETERANGAN' => 'Ganti meter air pelanggan',

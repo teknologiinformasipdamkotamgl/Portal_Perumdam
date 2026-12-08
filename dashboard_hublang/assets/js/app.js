@@ -114,11 +114,16 @@ function resetMasterKioskTimer() {
 function initSwiper() {
   dashboardSwiper = new Swiper('.kiosk-swiper', {
     loop: false, // Tidak menggunakan clone DOM agar ID & canvas Chart.js unik 100%
-    speed: 700,
-    effect: 'fade',
-    fadeEffect: {
-      crossFade: true
-    },
+    speed: 550,
+    effect: 'slide',
+    allowTouchMove: true,
+    simulateTouch: true,
+    grabCursor: true,
+    threshold: 18,
+    touchAngle: 35,
+    shortSwipes: true,
+    longSwipesRatio: 0.2,
+    resistanceRatio: 0.65,
     noSwiping: true,
     noSwipingClass: 'swiper-no-swiping',
     // Autoplay dikendalikan sepenuhnya oleh Master Kiosk Timer agar tidak macet oleh kursor mouse
@@ -134,6 +139,7 @@ function initSwiper() {
         updateSlideIndicator(this);
         updateTabHighlight(this.activeIndex || 0);
         triggerTableAutoScroll(this.activeIndex || 0);
+        syncDynamicNoSwiping();
         startMasterKioskTimer();
       },
       slideChange: function () {
@@ -141,12 +147,118 @@ function initSwiper() {
         updateSlideIndicator(this);
         updateTabHighlight(this.activeIndex || 0);
         triggerTableAutoScroll(this.activeIndex || 0);
+        setTimeout(syncDynamicNoSwiping, 100);
       }
     }
   });
 
-  // Hubungkan Tab Nav Buttons
+  // Hubungkan Tab Nav Buttons & Gestur Swipe / Trackpad
   setupTabNavigation();
+  setupGestureNavigation();
+}
+
+// Aktifkan swiper-no-swiping secara dinamis HANYA jika tabel benar-benar bisa di-scroll horizontal,
+// agar gestur swipe kiri/kanan berfungsi mulus di seluruh area layar.
+function syncDynamicNoSwiping() {
+  const scrollables = document.querySelectorAll('.kiosk-swiper .overflow-x-auto');
+  scrollables.forEach(el => {
+    const hasHorizOverflow = el.scrollWidth > el.clientWidth + 4;
+    if (hasHorizOverflow) {
+      el.classList.add('swiper-no-swiping');
+    } else {
+      el.classList.remove('swiper-no-swiping');
+    }
+  });
+}
+
+function setupGestureNavigation() {
+  const container = document.querySelector('.kiosk-swiper');
+  if (!container) return;
+
+  window.addEventListener('resize', () => {
+    syncDynamicNoSwiping();
+  }, { passive: true });
+
+  // 1. Edge wrap-around + swipe gestur di atas tabel horizontal (saat sudah di ujung scroll)
+  let startX = 0;
+  let startY = 0;
+  let startTime = 0;
+  let startScrollable = null;
+  let startScrollLeft = 0;
+  let startSlideIdx = 0;
+
+  container.addEventListener('touchstart', (e) => {
+    if (!e.touches || e.touches.length !== 1) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    startTime = Date.now();
+    startSlideIdx = dashboardSwiper ? dashboardSwiper.activeIndex : 0;
+    const scroller = e.target.closest('.overflow-x-auto');
+    if (scroller && scroller.scrollWidth > scroller.clientWidth + 4) {
+      startScrollable = scroller;
+      startScrollLeft = scroller.scrollLeft;
+    } else {
+      startScrollable = null;
+    }
+  }, { passive: true });
+
+  container.addEventListener('touchend', (e) => {
+    if (!dashboardSwiper || !e.changedTouches || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    const dt = Date.now() - startTime;
+
+    // Harus gestur swipe horizontal yang jelas
+    if (dt > 800 || Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+
+    // Jika Swiper sendiri sudah berpindah slide, jangan geser dua kali
+    if (dashboardSwiper.activeIndex !== startSlideIdx) return;
+
+    // Jika berada di dalam tabel horizontal yang masih bergerak, biarkan tabel scroll dulu
+    if (startScrollable) {
+      const movedTable = Math.abs(startScrollable.scrollLeft - startScrollLeft) > 8;
+      if (movedTable) return;
+      const atLeftEdge = startScrollable.scrollLeft <= 2;
+      const atRightEdge = startScrollable.scrollLeft + startScrollable.clientWidth >= startScrollable.scrollWidth - 2;
+      if (dx > 0 && !atLeftEdge) return;
+      if (dx < 0 && !atRightEdge) return;
+    }
+
+    resetMasterKioskTimer();
+    if (dx < 0) {
+      const nextIdx = (dashboardSwiper.activeIndex + 1) % TOTAL_SLIDES;
+      dashboardSwiper.slideTo(nextIdx, 550);
+    } else {
+      const prevIdx = (dashboardSwiper.activeIndex - 1 + TOTAL_SLIDES) % TOTAL_SLIDES;
+      dashboardSwiper.slideTo(prevIdx, 550);
+    }
+  }, { passive: true });
+
+  // 2. Gestur Swipe 2-Jari Trackpad / Horizontal Mouse Wheel
+  let lastWheelNav = 0;
+  container.addEventListener('wheel', (e) => {
+    if (!dashboardSwiper) return;
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 35) return;
+
+    const scroller = e.target.closest('.overflow-x-auto');
+    if (scroller && scroller.scrollWidth > scroller.clientWidth + 4) {
+      const atLeftEdge = scroller.scrollLeft <= 2;
+      const atRightEdge = scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 2;
+      if (e.deltaX < 0 && !atLeftEdge) return;
+      if (e.deltaX > 0 && !atRightEdge) return;
+    }
+
+    const now = Date.now();
+    if (now - lastWheelNav < 650) return;
+    lastWheelNav = now;
+
+    resetMasterKioskTimer();
+    if (e.deltaX > 0) {
+      dashboardSwiper.slideTo((dashboardSwiper.activeIndex + 1) % TOTAL_SLIDES, 550);
+    } else {
+      dashboardSwiper.slideTo((dashboardSwiper.activeIndex - 1 + TOTAL_SLIDES) % TOTAL_SLIDES, 550);
+    }
+  }, { passive: true });
 }
 
 function updateSlideIndicator(swiper) {
@@ -188,6 +300,7 @@ function stopAllTableAutoScroll() {
 
 function triggerTableAutoScroll(activeSlideIndex) {
   stopAllTableAutoScroll();
+  syncDynamicNoSwiping();
 
   // Ambil slide yang sedang aktif
   const slides = document.querySelectorAll('.swiper-slide');
@@ -478,13 +591,13 @@ function renderRekapKerusakanTable(res) {
     }
     if (tableHead) {
       tableHead.innerHTML = `
-        <tr class="border-b border-slate-800 text-[11px] font-bold text-slate-400 uppercase">
+        <tr class="border-b border-slate-800 text-[10px] font-bold text-slate-400 uppercase leading-tight">
           <th class="py-2 px-2 text-center w-8">No</th>
           <th class="py-2 px-2">Jenis Kerusakan</th>
-          <th class="py-2 px-2 text-right">Sudah</th>
-          <th class="py-2 px-2 text-right">Belum</th>
-          <th class="py-2 px-2 text-right">Total</th>
-          <th class="py-2 px-2 text-right">%</th>
+          <th class="py-2 px-2 text-right">Total<br>Permintaan</th>
+          <th class="py-2 px-2 text-right">Sudah<br>Dikerjakan</th>
+          <th class="py-2 px-2 text-right">Belum<br>Dikerjakan</th>
+          <th class="py-2 px-2 text-right">Persentase</th>
         </tr>
       `;
     }
@@ -515,9 +628,9 @@ function renderRekapKerusakanTable(res) {
         <tr class="hover:bg-slate-800/40 transition-colors border-b border-slate-800/60">
           <td class="py-2 px-2 text-center font-mono text-[11px] text-slate-400">${idx + 1}</td>
           <td class="py-2 px-2 font-bold text-xs text-white">${escapeHtml(row.kerusakan)}</td>
+          <td class="py-2 px-2 text-right font-mono font-black text-cyan-400">${formatNumber(total)}</td>
           <td class="py-2 px-2 text-right font-mono font-bold text-emerald-400">${formatNumber(sudah)}</td>
           <td class="py-2 px-2 text-right">${belumBadge}</td>
-          <td class="py-2 px-2 text-right font-mono font-black text-cyan-400">${formatNumber(total)}</td>
           <td class="py-2 px-2 text-right font-mono font-bold ${pctColor}">${pct.toFixed(1)}%</td>
         </tr>
       `;
@@ -527,9 +640,9 @@ function renderRekapKerusakanTable(res) {
       tableFoot.innerHTML = `
         <tr class="bg-slate-900/95">
           <td colspan="2" class="py-2 px-2 text-left uppercase tracking-wider text-slate-200">Total (${lkList.length} Jenis)</td>
+          <td class="py-2 px-2 text-right font-mono text-cyan-300">${formatNumber(lkSummary.total_pelayanan)}</td>
           <td class="py-2 px-2 text-right font-mono text-emerald-400">${formatNumber(lkSummary.sudah_dikerjakan)}</td>
           <td class="py-2 px-2 text-right font-mono text-rose-400">${formatNumber(lkSummary.belum_dikerjakan)}</td>
-          <td class="py-2 px-2 text-right font-mono text-cyan-300">${formatNumber(lkSummary.total_pelayanan)}</td>
           <td class="py-2 px-2 text-right font-mono text-emerald-300">${Number(lkSummary.persen_selesai || 0).toFixed(1)}%</td>
         </tr>
       `;
@@ -661,11 +774,6 @@ function updateSlide2PelangganUI(res) {
       `;
     });
     tbodyKab.innerHTML = htmlKab;
-  }
-
-  // Render Top 10 Kelurahan Bar Chart
-  if (window.HublangCharts && res.top_kelurahan) {
-    window.HublangCharts.renderPelangganSlideChart(res.top_kelurahan);
   }
 
   if (dashboardSwiper && dashboardSwiper.activeIndex === 1) {
@@ -967,11 +1075,13 @@ function updateSlide6RekeningGolonganUI(res) {
     const elPlg = document.getElementById('rekGolKpiPlg');
     const elVol = document.getElementById('rekGolKpiVol');
     const elRk = document.getElementById('rekGolKpiRk');
+    const elNonAir = document.getElementById('rekGolKpiNonAir');
     const elTot = document.getElementById('rekGolKpiTotal');
 
     if (elPlg) elPlg.textContent = formatNumber(t.JML_PELANGGAN);
     if (elVol) elVol.textContent = `${formatNumber(t.JML_VOLTAG)} m³`;
     if (elRk) elRk.textContent = formatRupiah(t.RK);
+    if (elNonAir) elNonAir.textContent = formatRupiah(t.NON_AIR);
     if (elTot) elTot.textContent = formatRupiah(t.TOTAL_BIAYA);
 
     // Footers
@@ -1053,11 +1163,13 @@ function updateSlide7RekeningKelurahanUI(res) {
     const elPlg = document.getElementById('rekKelKpiPlg');
     const elVol = document.getElementById('rekKelKpiVol');
     const elRk = document.getElementById('rekKelKpiRk');
+    const elNonAir = document.getElementById('rekKelKpiNonAir');
     const elTot = document.getElementById('rekKelKpiTotal');
 
     if (elPlg) elPlg.textContent = formatNumber(t.JML_PELANGGAN);
     if (elVol) elVol.textContent = `${formatNumber(t.JML_VOLTAG)} m³`;
     if (elRk) elRk.textContent = formatRupiah(t.RK);
+    if (elNonAir) elNonAir.textContent = formatRupiah(t.NON_AIR);
     if (elTot) elTot.textContent = formatRupiah(t.TOTAL_BIAYA);
 
     // Footers

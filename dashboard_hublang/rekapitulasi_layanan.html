@@ -243,13 +243,13 @@
         <div class="overflow-x-auto overflow-y-auto custom-scrollbar flex-1 max-h-[500px]">
           <table class="w-full text-left border-collapse">
             <thead id="rekapTransactionsTableHead" class="sticky top-0 bg-slate-900/95 backdrop-blur z-10">
-              <tr class="border-b border-slate-800 text-[11px] font-bold text-slate-400 uppercase">
+              <tr class="border-b border-slate-800 text-[10px] font-bold text-slate-400 uppercase leading-tight">
                 <th class="py-2 px-2 text-center w-8">No</th>
                 <th class="py-2 px-2">Jenis Kerusakan</th>
-                <th class="py-2 px-2 text-right">Sudah</th>
-                <th class="py-2 px-2 text-right">Belum</th>
-                <th class="py-2 px-2 text-right">Total</th>
-                <th class="py-2 px-2 text-right">%</th>
+                <th class="py-2 px-2 text-right">Total<br>Permintaan</th>
+                <th class="py-2 px-2 text-right">Sudah<br>Dikerjakan</th>
+                <th class="py-2 px-2 text-right">Belum<br>Dikerjakan</th>
+                <th class="py-2 px-2 text-right">Persentase</th>
               </tr>
             </thead>
             <tbody id="rekapTransactionsTableBody" class="text-xs font-medium divide-y divide-slate-800/60">
@@ -359,7 +359,7 @@
 
       if (standaloneLkMode === 'rekap') {
         badge.textContent = formatNumber(lkSum.total_pelayanan) + ' LK';
-        th.innerHTML = '<tr class="border-b border-slate-800 text-[11px] font-bold text-slate-400 uppercase"><th class="py-2 px-2 text-center w-8">No</th><th class="py-2 px-2">Jenis Kerusakan</th><th class="py-2 px-2 text-right">Sudah</th><th class="py-2 px-2 text-right">Belum</th><th class="py-2 px-2 text-right">Total</th><th class="py-2 px-2 text-right">%</th></tr>';
+        th.innerHTML = '<tr class="border-b border-slate-800 text-[10px] font-bold text-slate-400 uppercase leading-tight"><th class="py-2 px-2 text-center w-8">No</th><th class="py-2 px-2">Jenis Kerusakan</th><th class="py-2 px-2 text-right">Total<br>Permintaan</th><th class="py-2 px-2 text-right">Sudah<br>Dikerjakan</th><th class="py-2 px-2 text-right">Belum<br>Dikerjakan</th><th class="py-2 px-2 text-right">Persentase</th></tr>';
         if (!lkList.length) {
           tb.innerHTML = '<tr><td colspan="6" class="text-center py-10 text-slate-500">Tidak ada permohonan laporan kerusakan pada periode ini</td></tr>';
           tf.innerHTML = '';
@@ -377,13 +377,13 @@
           return '<tr class="hover:bg-slate-800/40 transition-colors border-b border-slate-800/60">' +
             '<td class="py-2 px-2 text-center font-mono text-[11px] text-slate-400">' + (idx + 1) + '</td>' +
             '<td class="py-2 px-2 font-bold text-xs text-white">' + escapeHtml(row.kerusakan) + '</td>' +
+            '<td class="py-2 px-2 text-right font-mono font-black text-cyan-400">' + formatNumber(total) + '</td>' +
             '<td class="py-2 px-2 text-right font-mono font-bold text-emerald-400">' + formatNumber(sudah) + '</td>' +
             '<td class="py-2 px-2 text-right">' + belumHtml + '</td>' +
-            '<td class="py-2 px-2 text-right font-mono font-black text-cyan-400">' + formatNumber(total) + '</td>' +
             '<td class="py-2 px-2 text-right font-mono font-bold ' + pctColor + '">' + pct.toFixed(1) + '%</td>' +
             '</tr>';
         }).join('');
-        tf.innerHTML = '<tr class="bg-slate-900/95"><td colspan="2" class="py-2 px-2 text-left uppercase tracking-wider text-slate-200">Total (' + lkList.length + ' Jenis)</td><td class="py-2 px-2 text-right font-mono text-emerald-400">' + formatNumber(lkSum.sudah_dikerjakan) + '</td><td class="py-2 px-2 text-right font-mono text-rose-400">' + formatNumber(lkSum.belum_dikerjakan) + '</td><td class="py-2 px-2 text-right font-mono text-cyan-300">' + formatNumber(lkSum.total_pelayanan) + '</td><td class="py-2 px-2 text-right font-mono text-emerald-300">' + Number(lkSum.persen_selesai || 0).toFixed(1) + '%</td></tr>';
+        tf.innerHTML = '<tr class="bg-slate-900/95"><td colspan="2" class="py-2 px-2 text-left uppercase tracking-wider text-slate-200">Total (' + lkList.length + ' Jenis)</td><td class="py-2 px-2 text-right font-mono text-cyan-300">' + formatNumber(lkSum.total_pelayanan) + '</td><td class="py-2 px-2 text-right font-mono text-emerald-400">' + formatNumber(lkSum.sudah_dikerjakan) + '</td><td class="py-2 px-2 text-right font-mono text-rose-400">' + formatNumber(lkSum.belum_dikerjakan) + '</td><td class="py-2 px-2 text-right font-mono text-emerald-300">' + Number(lkSum.persen_selesai || 0).toFixed(1) + '%</td></tr>';
         return;
       }
 

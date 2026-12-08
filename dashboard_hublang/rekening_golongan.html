@@ -180,8 +180,8 @@
       </h3>
     </div>
 
-    <!-- 3. KPI Summary 4 Cards (Grid 4 Kolom) -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+    <!-- 3. KPI Summary 5 Cards (Grid 5 Kolom) -->
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
       <!-- KPI 1: Total Pelanggan Ditagih -->
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg flex items-center justify-between">
         <div>
@@ -224,7 +224,21 @@
         </div>
       </div>
 
-      <!-- KPI 4: Total Biaya Tagihan Keseluruhan -->
+      <!-- KPI 4: Jumlah Non Air -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold tracking-wider text-purple-400 uppercase block">JUMLAH NON AIR</span>
+          <div class="text-lg sm:text-2xl font-black text-purple-400 font-mono mt-1" id="kpiNonAir">Rp 0</div>
+          <span class="text-[10px] text-purple-400/80 font-medium">Total Tagihan Non Air</span>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- KPI 5: Total Biaya Tagihan Keseluruhan -->
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg flex items-center justify-between">
         <div>
           <span class="text-[11px] font-bold tracking-wider text-amber-400 uppercase block">TOTAL BIAYA TAGIHAN</span>
@@ -392,6 +406,8 @@
       document.getElementById('kpiJmlPelanggan').textContent = formatNumber(total.JML_PELANGGAN);
       document.getElementById('kpiVolTag').textContent = `${formatNumber(total.JML_VOLTAG)} m³`;
       document.getElementById('kpiRk').textContent = formatRupiah(total.RK);
+      const elNonAir = document.getElementById('kpiNonAir');
+      if (elNonAir) elNonAir.textContent = formatRupiah(total.NON_AIR);
       document.getElementById('kpiTotalBiaya').textContent = formatRupiah(total.TOTAL_BIAYA);
     }
 

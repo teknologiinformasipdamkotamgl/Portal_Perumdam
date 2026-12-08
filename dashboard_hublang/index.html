@@ -484,13 +484,13 @@
                   <div class="overflow-x-auto overflow-y-auto custom-scrollbar flex-1 auto-scroll-container swiper-no-swiping">
                     <table class="w-full text-left border-collapse">
                       <thead id="rekapTransactionsTableHead" class="sticky top-0 bg-slate-900/95 backdrop-blur z-10">
-                        <tr class="border-b border-slate-800 text-[11px] font-bold text-slate-400 uppercase">
+                        <tr class="border-b border-slate-800 text-[10px] font-bold text-slate-400 uppercase leading-tight">
                           <th class="py-2 px-2 text-center w-8">No</th>
                           <th class="py-2 px-2">Jenis Kerusakan</th>
-                          <th class="py-2 px-2 text-right">Sudah</th>
-                          <th class="py-2 px-2 text-right">Belum</th>
-                          <th class="py-2 px-2 text-right">Total</th>
-                          <th class="py-2 px-2 text-right">%</th>
+                          <th class="py-2 px-2 text-right">Total<br>Permintaan</th>
+                          <th class="py-2 px-2 text-right">Sudah<br>Dikerjakan</th>
+                          <th class="py-2 px-2 text-right">Belum<br>Dikerjakan</th>
+                          <th class="py-2 px-2 text-right">Persentase</th>
                         </tr>
                       </thead>
                       <tbody id="rekapTransactionsTableBody" class="text-xs font-medium divide-y divide-slate-800/60">
@@ -550,7 +550,7 @@
               </div>
             </div>
 
-            <!-- Two Tables Side-by-Side: Kota (Kiri) & Kabupaten + Top 10 Chart (Kanan) -->
+            <!-- Two Tables Side-by-Side: Kota (Kiri) & Kabupaten (Kanan) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 flex-1 min-h-0">
               
               <!-- KIRI: Tabel Kota (17 Kelurahan) -> Kolom 6 -->
@@ -577,12 +577,11 @@
                 </div>
               </div>
 
-              <!-- KANAN: Tabel Kabupaten (6 Wilayah) + Top 10 Bar Chart -> Kolom 6 -->
-              <div class="lg:col-span-6 flex flex-col space-y-2.5 h-full min-h-0">
-                <!-- Tabel Kabupaten -->
-                <div class="bg-slate-900/85 border border-slate-700/80 rounded-xl shadow-xl flex flex-col justify-between overflow-x-auto overflow-y-hidden shrink-0 swiper-no-swiping">
+              <!-- KANAN: Tabel Kabupaten (6 Wilayah) -> Kolom 6 -->
+              <div class="lg:col-span-6 bg-slate-900/85 border border-slate-700/80 rounded-xl shadow-xl flex flex-col justify-between overflow-hidden">
+                <div class="overflow-x-auto overflow-y-auto custom-scrollbar flex-1 auto-scroll-container swiper-no-swiping">
                   <table class="w-full text-left border-collapse">
-                    <thead class="bg-slate-900 border-b border-slate-700">
+                    <thead class="sticky top-0 z-10 bg-slate-900 border-b border-slate-700">
                       <tr class="text-xs font-bold text-slate-300 uppercase">
                         <th class="py-1.5 px-3 text-center w-16 border-r border-slate-800">KODE</th>
                         <th class="py-1.5 px-4 border-r border-slate-800">NAMA KELURAHAN</th>
@@ -595,21 +594,10 @@
                       </tr>
                     </tbody>
                   </table>
-                  <div class="bg-slate-800/95 border-t-2 border-emerald-500 px-4 py-1.5 flex items-center justify-between text-xs sm:text-sm font-bold shrink-0">
-                    <span class="tracking-wider uppercase text-white">TOTAL PELANGGAN KABUPATEN</span>
-                    <span id="slide2TfootKab" class="font-mono font-black text-emerald-300 text-base sm:text-lg">-</span>
-                  </div>
                 </div>
-
-                <!-- Top 10 Kelurahan Bar Chart -->
-                <div class="glass-card rounded-xl p-3 flex-1 flex flex-col justify-between min-h-0">
-                  <div class="flex items-center justify-between mb-1 shrink-0">
-                    <span class="text-xs sm:text-sm font-bold text-white uppercase tracking-wider">Top 10 Kelurahan Pelanggan Terbanyak</span>
-                    <span class="text-xs text-cyan-400 font-semibold">Distribusi Konsentrasi</span>
-                  </div>
-                  <div class="relative w-full flex-1 min-h-[200px] lg:min-h-[160px]">
-                    <canvas id="chartSlidePelanggan"></canvas>
-                  </div>
+                <div class="bg-slate-800/95 border-t-2 border-emerald-500 px-4 py-2 flex items-center justify-between text-xs sm:text-sm font-bold shrink-0">
+                  <span class="tracking-wider uppercase text-white">TOTAL PELANGGAN KABUPATEN</span>
+                  <span id="slide2TfootKab" class="font-mono font-black text-emerald-300 text-base sm:text-lg">-</span>
                 </div>
               </div>
 
@@ -912,8 +900,8 @@
                 </div>
               </div>
 
-              <!-- 4 KPI Cards Horizontal -->
-              <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <!-- 5 KPI Cards Horizontal -->
+              <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5 sm:gap-3">
                 <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-2.5 text-center shadow">
                   <span class="text-xs font-bold text-slate-400 block uppercase">JUMLAH PELANGGAN</span>
                   <span id="rekGolKpiPlg" class="text-lg sm:text-xl font-black text-white font-mono">-</span>
@@ -926,7 +914,11 @@
                   <span class="text-xs font-bold text-slate-400 block uppercase">TOTAL REKENING AIR (RK)</span>
                   <span id="rekGolKpiRk" class="text-base sm:text-xl font-black text-emerald-400 font-mono">Rp -</span>
                 </div>
-                <div class="bg-slate-900/90 border border-amber-500/80 rounded-xl p-2.5 text-center shadow">
+                <div class="bg-slate-900/90 border border-purple-500/80 rounded-xl p-2.5 text-center shadow">
+                  <span class="text-xs font-bold text-slate-400 block uppercase">JUMLAH NON AIR</span>
+                  <span id="rekGolKpiNonAir" class="text-base sm:text-xl font-black text-purple-400 font-mono">Rp -</span>
+                </div>
+                <div class="col-span-2 md:col-span-1 bg-slate-900/90 border border-amber-500/80 rounded-xl p-2.5 text-center shadow">
                   <span class="text-xs font-bold text-slate-400 block uppercase">TOTAL BIAYA TAGIHAN</span>
                   <span id="rekGolKpiTotal" class="text-base sm:text-xl font-black text-amber-300 font-mono">Rp -</span>
                 </div>
@@ -996,8 +988,8 @@
                 </div>
               </div>
 
-              <!-- 4 KPI Cards Horizontal -->
-              <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <!-- 5 KPI Cards Horizontal -->
+              <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5 sm:gap-3">
                 <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-2.5 text-center shadow">
                   <span class="text-xs font-bold text-slate-400 block uppercase">JUMLAH PELANGGAN</span>
                   <span id="rekKelKpiPlg" class="text-lg sm:text-xl font-black text-white font-mono">-</span>
@@ -1010,7 +1002,11 @@
                   <span class="text-xs font-bold text-slate-400 block uppercase">TOTAL REKENING AIR (RK)</span>
                   <span id="rekKelKpiRk" class="text-base sm:text-xl font-black text-emerald-400 font-mono">Rp -</span>
                 </div>
-                <div class="bg-slate-900/90 border border-amber-500/80 rounded-xl p-2.5 text-center shadow">
+                <div class="bg-slate-900/90 border border-purple-500/80 rounded-xl p-2.5 text-center shadow">
+                  <span class="text-xs font-bold text-slate-400 block uppercase">JUMLAH NON AIR</span>
+                  <span id="rekKelKpiNonAir" class="text-base sm:text-xl font-black text-purple-400 font-mono">Rp -</span>
+                </div>
+                <div class="col-span-2 md:col-span-1 bg-slate-900/90 border border-amber-500/80 rounded-xl p-2.5 text-center shadow">
                   <span class="text-xs font-bold text-slate-400 block uppercase">TOTAL BIAYA TAGIHAN</span>
                   <span id="rekKelKpiTotal" class="text-base sm:text-xl font-black text-amber-300 font-mono">Rp -</span>
                 </div>

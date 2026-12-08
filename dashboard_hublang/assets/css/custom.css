@@ -246,6 +246,10 @@ html:not(.dark) .text-rose-400,
 html:not(.dark) .text-rose-300 {
   color: #be123c !important; /* Rose 700 */
 }
+html:not(.dark) .text-purple-400,
+html:not(.dark) .text-purple-300 {
+  color: #7e22ce !important; /* Purple 700 */
+}
 
 /* Badge background colors in Light Mode */
 html:not(.dark) .bg-blue-950\/80,
