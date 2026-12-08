@@ -57,12 +57,19 @@ function getServiceColor($code) {
 
 if ($pdo) {
     try {
-        // 1. Ambil daftar periode bulan yang tersedia dari database
+        // 1. Ambil daftar periode bulan yang tersedia dari database (gabungan realisasi & laporan kerusakan)
         $stmtPeriods = $pdo->query("
-            SELECT DISTINCT LEFT(TANGGAL, 7) as PERIODE_BLN 
-            FROM spd_realmohon 
-            WHERE TANGGAL IS NOT NULL AND TANGGAL != ''
-            ORDER BY PERIODE_BLN DESC 
+            SELECT PERIODE_BLN FROM (
+                SELECT DISTINCT LEFT(TANGGAL, 7) AS PERIODE_BLN
+                FROM spd_realmohon
+                WHERE TANGGAL IS NOT NULL AND TANGGAL != ''
+                UNION
+                SELECT DISTINCT LEFT(TANGGAL, 7) AS PERIODE_BLN
+                FROM spd_lgmohon
+                WHERE TANGGAL IS NOT NULL AND TANGGAL != ''
+                  AND JENIS_PELAYANAN = 'lk'
+            ) t
+            ORDER BY PERIODE_BLN DESC
             LIMIT 48
         ");
         $rawPeriods = $stmtPeriods->fetchAll(PDO::FETCH_COLUMN);
@@ -164,39 +171,119 @@ if ($pdo) {
             ];
         }
 
-        // 3. Trend Data
+        // 2b. Permohonan Laporan Kerusakan (SPD_LGMOHON - JENIS_PELAYANAN = 'lk')
+        $sqlKerusakan = "
+            SELECT
+                COALESCE(NULLIF(TRIM(a.kerusakan), ''), 'LAIN-LAIN') AS kerusakan,
+                SUM(CASE
+                    WHEN EXISTS (SELECT 1 FROM spd_realperbaikan b WHERE b.lgmohon_id = a.id)
+                      OR EXISTS (SELECT 1 FROM spd_megsegel c WHERE c.idreg = a.no_permohonan)
+                    THEN 1 ELSE 0
+                END) AS sudah_dikerjakan,
+                SUM(CASE
+                    WHEN NOT EXISTS (SELECT 1 FROM spd_realperbaikan b WHERE b.lgmohon_id = a.id)
+                     AND NOT EXISTS (SELECT 1 FROM spd_megsegel c WHERE c.idreg = a.no_permohonan)
+                    THEN 1 ELSE 0
+                END) AS belum_dikerjakan,
+                COUNT(*) AS total_pelayanan
+            FROM spd_lgmohon a
+            WHERE a.TANGGAL LIKE :p
+              AND a.JENIS_PELAYANAN = 'lk'
+            GROUP BY COALESCE(NULLIF(TRIM(a.kerusakan), ''), 'LAIN-LAIN')
+            ORDER BY total_pelayanan DESC
+        ";
+        $stmt = $pdo->prepare($sqlKerusakan);
+        $stmt->execute([':p' => "$currentPeriode%"]);
+        $rawKerusakan = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $lkTotalPelayanan = 0;
+        $lkSudahDikerjakan = 0;
+        $lkBelumDikerjakan = 0;
+        $laporanKerusakan = [];
+
+        foreach ($rawKerusakan as $row) {
+            $sudah = (int)$row['sudah_dikerjakan'];
+            $belum = (int)$row['belum_dikerjakan'];
+            $total = (int)$row['total_pelayanan'];
+            $lkSudahDikerjakan += $sudah;
+            $lkBelumDikerjakan += $belum;
+            $lkTotalPelayanan += $total;
+            $persenSelesai = $total > 0 ? round(($sudah / $total) * 100, 1) : 0;
+
+            $laporanKerusakan[] = [
+                'kerusakan'        => $row['kerusakan'],
+                'sudah_dikerjakan' => $sudah,
+                'belum_dikerjakan' => $belum,
+                'total_pelayanan'  => $total,
+                'persen_selesai'   => $persenSelesai
+            ];
+        }
+
+        $lkPersenSelesai = $lkTotalPelayanan > 0 ? round(($lkSudahDikerjakan / $lkTotalPelayanan) * 100, 1) : 0;
+
+        // 3. Trend Data Permohonan Laporan Kerusakan
         if ($isYearMode) {
             // Mode Tahun: group by Month (01 s.d. 12)
             $sqlTrend = "
-                SELECT 
-                    SUBSTRING(r.TANGGAL, 6, 2) as BULAN,
-                    COUNT(*) as JUMLAH
-                FROM spd_realmohon r
-                WHERE r.TANGGAL LIKE :p
-                GROUP BY SUBSTRING(r.TANGGAL, 6, 2)
+                SELECT
+                    SUBSTRING(a.TANGGAL, 6, 2) AS BULAN,
+                    SUM(CASE
+                        WHEN EXISTS (SELECT 1 FROM spd_realperbaikan b WHERE b.lgmohon_id = a.id)
+                          OR EXISTS (SELECT 1 FROM spd_megsegel c WHERE c.idreg = a.no_permohonan)
+                        THEN 1 ELSE 0
+                    END) AS SUDAH_DIKERJAKAN,
+                    SUM(CASE
+                        WHEN NOT EXISTS (SELECT 1 FROM spd_realperbaikan b WHERE b.lgmohon_id = a.id)
+                         AND NOT EXISTS (SELECT 1 FROM spd_megsegel c WHERE c.idreg = a.no_permohonan)
+                        THEN 1 ELSE 0
+                    END) AS BELUM_DIKERJAKAN,
+                    COUNT(*) AS TOTAL_PELAYANAN
+                FROM spd_lgmohon a
+                WHERE a.TANGGAL LIKE :p
+                  AND a.JENIS_PELAYANAN = 'lk'
+                GROUP BY SUBSTRING(a.TANGGAL, 6, 2)
                 ORDER BY BULAN ASC
             ";
             $stmt = $pdo->prepare($sqlTrend);
             $stmt->execute([':p' => "$currentPeriode%"]);
-            $trendRows = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+            $trendRowsRaw = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $trendMap = [];
+            foreach ($trendRowsRaw as $tr) {
+                $trendMap[$tr['BULAN']] = $tr;
+            }
 
             $trendLabels = [];
             $trendData = [];
+            $trendSudah = [];
+            $trendBelum = [];
             for ($m = 1; $m <= 12; $m++) {
                 $key = str_pad($m, 2, '0', STR_PAD_LEFT);
                 $trendLabels[] = substr($bulanIndo[$key] ?? $key, 0, 3);
-                $trendData[] = isset($trendRows[$key]) ? (int)$trendRows[$key] : 0;
+                $trendData[] = isset($trendMap[$key]) ? (int)$trendMap[$key]['TOTAL_PELAYANAN'] : 0;
+                $trendSudah[] = isset($trendMap[$key]) ? (int)$trendMap[$key]['SUDAH_DIKERJAKAN'] : 0;
+                $trendBelum[] = isset($trendMap[$key]) ? (int)$trendMap[$key]['BELUM_DIKERJAKAN'] : 0;
             }
         } else {
             // Mode Bulan: group by Day (Tanggal 01 s.d. 31)
             $sqlTrend = "
-                SELECT 
-                    r.TANGGAL,
-                    COUNT(*) as JUMLAH
-                FROM spd_realmohon r
-                WHERE r.TANGGAL LIKE :p
-                GROUP BY r.TANGGAL
-                ORDER BY r.TANGGAL ASC
+                SELECT
+                    a.TANGGAL,
+                    SUM(CASE
+                        WHEN EXISTS (SELECT 1 FROM spd_realperbaikan b WHERE b.lgmohon_id = a.id)
+                          OR EXISTS (SELECT 1 FROM spd_megsegel c WHERE c.idreg = a.no_permohonan)
+                        THEN 1 ELSE 0
+                    END) AS SUDAH_DIKERJAKAN,
+                    SUM(CASE
+                        WHEN NOT EXISTS (SELECT 1 FROM spd_realperbaikan b WHERE b.lgmohon_id = a.id)
+                         AND NOT EXISTS (SELECT 1 FROM spd_megsegel c WHERE c.idreg = a.no_permohonan)
+                        THEN 1 ELSE 0
+                    END) AS BELUM_DIKERJAKAN,
+                    COUNT(*) AS TOTAL_PELAYANAN
+                FROM spd_lgmohon a
+                WHERE a.TANGGAL LIKE :p
+                  AND a.JENIS_PELAYANAN = 'lk'
+                GROUP BY a.TANGGAL
+                ORDER BY a.TANGGAL ASC
             ";
             $stmt = $pdo->prepare($sqlTrend);
             $stmt->execute([':p' => "$currentPeriode%"]);
@@ -204,13 +291,17 @@ if ($pdo) {
 
             $trendLabels = [];
             $trendData = [];
+            $trendSudah = [];
+            $trendBelum = [];
             foreach ($trendRows as $tr) {
                 // Tampilkan format tgl pendek: dd/mm
                 $dt = $tr['TANGGAL'];
                 $d = substr($dt, 8, 2);
                 $m = substr($dt, 5, 2);
                 $trendLabels[] = "$d/$m";
-                $trendData[] = (int)$tr['JUMLAH'];
+                $trendData[] = (int)$tr['TOTAL_PELAYANAN'];
+                $trendSudah[] = (int)$tr['SUDAH_DIKERJAKAN'];
+                $trendBelum[] = (int)$tr['BELUM_DIKERJAKAN'];
             }
         }
 
@@ -231,29 +322,33 @@ if ($pdo) {
         $stmt->execute([':p' => "$currentPeriode%"]);
         $kelurahanBreakdown = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        // 5. Recent Transaction Logs (Daftar Rinci Transaksi)
-        $sqlTx = "
-            SELECT 
-                r.ID,
-                r.NOREAL,
-                r.TANGGAL,
-                r.NO_PDAM,
-                r.STPLYN_ID,
-                COALESCE(l.KETERANGAN, r.STPLYN_ID) as NAMA_LAYANAN,
-                COALESCE(c.NAMA, '-') as NAMA_PELANGGAN,
-                COALESCE(k.NAMA, '-') as NAMA_KELURAHAN,
-                COALESCE(r.KETERANGAN, '-') as KETERANGAN
-            FROM spd_realmohon r
-            LEFT JOIN spd_stplyn l ON l.ID = r.STPLYN_ID
-            LEFT JOIN spd_stlgn c ON c.ID = r.STLGN_ID
-            LEFT JOIN spd_kelurahan k ON k.ID = LEFT(r.NO_PDAM, 2)
-            WHERE r.TANGGAL LIKE :p
-            ORDER BY r.TANGGAL DESC, r.ID DESC
-            LIMIT 50
+        // 5. Detail Daftar Permohonan Laporan Kerusakan (100 terbaru)
+        $sqlLkDetail = "
+            SELECT
+                a.ID,
+                a.NO_PERMOHONAN,
+                a.TANGGAL,
+                COALESCE(a.NO_PDAM, '-') AS NO_PDAM,
+                COALESCE(NULLIF(TRIM(a.KERUSAKAN), ''), 'LAIN-LAIN') AS KERUSAKAN,
+                COALESCE(NULLIF(TRIM(a.NAMA_PEMOHON), ''), c.NAMA, '-') AS NAMA_PELANGGAN,
+                COALESCE(k.NAMA, '-') AS NAMA_KELURAHAN,
+                COALESCE(a.KETERANGAN, '-') AS KETERANGAN,
+                CASE
+                    WHEN EXISTS (SELECT 1 FROM spd_realperbaikan b WHERE b.lgmohon_id = a.id)
+                      OR EXISTS (SELECT 1 FROM spd_megsegel s WHERE s.idreg = a.no_permohonan)
+                    THEN 1 ELSE 0
+                END AS SUDAH_DIKERJAKAN
+            FROM spd_lgmohon a
+            LEFT JOIN spd_stlgn c ON c.ID = a.STLGN_ID
+            LEFT JOIN spd_kelurahan k ON k.ID = LEFT(a.NO_PDAM, 2)
+            WHERE a.TANGGAL LIKE :p
+              AND a.JENIS_PELAYANAN = 'lk'
+            ORDER BY a.TANGGAL DESC, a.ID DESC
+            LIMIT 100
         ";
-        $stmt = $pdo->prepare($sqlTx);
+        $stmt = $pdo->prepare($sqlLkDetail);
         $stmt->execute([':p' => "$currentPeriode%"]);
-        $transactions = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $laporanKerusakanDetail = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         $executionTime = round((microtime(true) - $startTime) * 1000, 2);
 
@@ -277,12 +372,24 @@ if ($pdo) {
                 'lainnya'             => $cntLainnya,
             ],
             'services_breakdown' => $servicesBreakdown,
+            'laporan_kerusakan_summary' => [
+                'total_pelayanan'  => $lkTotalPelayanan,
+                'sudah_dikerjakan' => $lkSudahDikerjakan,
+                'belum_dikerjakan' => $lkBelumDikerjakan,
+                'persen_selesai'   => $lkPersenSelesai,
+                'jumlah_jenis'     => count($laporanKerusakan),
+            ],
+            'laporan_kerusakan' => $laporanKerusakan,
             'trend' => [
-                'labels' => $trendLabels,
-                'data' => $trendData
+                'labels'           => $trendLabels,
+                'data'             => $trendData,
+                'total'            => $trendData,
+                'sudah_dikerjakan' => $trendSudah,
+                'belum_dikerjakan' => $trendBelum,
             ],
             'kelurahan_breakdown' => $kelurahanBreakdown,
-            'transactions' => $transactions,
+            'laporan_kerusakan_detail' => $laporanKerusakanDetail,
+            'transactions' => $laporanKerusakanDetail,
             'execution_time_ms' => $executionTime
         ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
         exit;
@@ -326,33 +433,61 @@ echo json_encode([
     'services_breakdown' => [
         ['kode' => 'TST', 'nama' => 'TTS TEAM', 'jumlah' => 33, 'persen' => 40.7, 'warna' => '#f59e0b'],
         ['kode' => 'TTT', 'nama' => 'TTL TEAM', 'jumlah' => 21, 'persen' => 25.9, 'warna' => '#ef4444'],
-        ['kode' => 'BN', 'nama' => 'BALIK NAMA', 'jumlah' => 10, 'persen' => 12.3, 'warna' => '#10b981'],
-        ['kode' => 'TTL', 'nama' => 'TUTUP TOTAL', 'jumlah' => 5, 'persen' => 6.2, 'warna' => '#dc2626'],
-        ['kode' => 'PG', 'nama' => 'PINDAH GOLONGAN', 'jumlah' => 5, 'persen' => 6.2, 'warna' => '#8b5cf6'],
-        ['kode' => 'BKN', 'nama' => 'BUKA KEMBALI (NON BPPI)', 'jumlah' => 3, 'persen' => 3.7, 'warna' => '#06b6d4'],
-        ['kode' => 'PK', 'nama' => 'PASANG KEMBALI', 'jumlah' => 3, 'persen' => 3.7, 'warna' => '#3b82f6'],
-        ['kode' => 'PKN', 'nama' => 'PASANG KEMBALI (NON BPPI)', 'jumlah' => 1, 'persen' => 1.2, 'warna' => '#2563eb']
+        ['kode' => 'BN', 'nama' => 'BALIK NAMA', 'jumlah' => 10, 'persen' => 12.3, 'warna' => '#10b981']
+    ],
+    'laporan_kerusakan_summary' => [
+        'total_pelayanan' => 699,
+        'sudah_dikerjakan' => 692,
+        'belum_dikerjakan' => 7,
+        'persen_selesai' => 99.0,
+        'jumlah_jenis' => 8
+    ],
+    'laporan_kerusakan' => [
+        ['kerusakan' => 'GM', 'sudah_dikerjakan' => 253, 'belum_dikerjakan' => 6, 'total_pelayanan' => 259, 'persen_selesai' => 97.7],
+        ['kerusakan' => 'PDB', 'sudah_dikerjakan' => 148, 'belum_dikerjakan' => 0, 'total_pelayanan' => 148, 'persen_selesai' => 100.0],
+        ['kerusakan' => 'PPB', 'sudah_dikerjakan' => 57, 'belum_dikerjakan' => 0, 'total_pelayanan' => 57, 'persen_selesai' => 100.0],
+        ['kerusakan' => 'ATL', 'sudah_dikerjakan' => 53, 'belum_dikerjakan' => 0, 'total_pelayanan' => 53, 'persen_selesai' => 100.0],
+        ['kerusakan' => 'TIDAK NORMAL', 'sudah_dikerjakan' => 50, 'belum_dikerjakan' => 1, 'total_pelayanan' => 51, 'persen_selesai' => 98.0],
+        ['kerusakan' => 'ATM', 'sudah_dikerjakan' => 48, 'belum_dikerjakan' => 0, 'total_pelayanan' => 48, 'persen_selesai' => 100.0],
+        ['kerusakan' => 'METER MACET', 'sudah_dikerjakan' => 39, 'belum_dikerjakan' => 0, 'total_pelayanan' => 39, 'persen_selesai' => 100.0],
+        ['kerusakan' => 'KRAN', 'sudah_dikerjakan' => 26, 'belum_dikerjakan' => 0, 'total_pelayanan' => 26, 'persen_selesai' => 100.0]
     ],
     'trend' => [
         'labels' => ['02/05', '05/05', '06/05', '08/05', '12/05', '14/05', '19/05', '20/05'],
-        'data' => [12, 18, 14, 9, 11, 7, 5, 5]
+        'data' => [24, 32, 28, 19, 25, 17, 15, 14],
+        'total' => [24, 32, 28, 19, 25, 17, 15, 14],
+        'sudah_dikerjakan' => [24, 31, 28, 19, 24, 17, 14, 13],
+        'belum_dikerjakan' => [0, 1, 0, 0, 1, 0, 1, 1]
     ],
     'kelurahan_breakdown' => [
         ['KEL_ID' => '24', 'NAMA_KELURAHAN' => 'GELANGAN', 'JUMLAH' => 11],
         ['KEL_ID' => '26', 'NAMA_KELURAHAN' => 'REJOWINANGUN UTARA', 'JUMLAH' => 9],
         ['KEL_ID' => '33', 'NAMA_KELURAHAN' => 'REJOWINANGUN SELATAN', 'JUMLAH' => 8]
     ],
+    'laporan_kerusakan_detail' => [
+        [
+            'ID' => 74867,
+            'NO_PERMOHONAN' => 'LK25050081',
+            'TANGGAL' => '2025-05-20',
+            'NO_PDAM' => '33072454',
+            'KERUSAKAN' => 'GM',
+            'NAMA_PELANGGAN' => 'NY. BUDIYANA',
+            'NAMA_KELURAHAN' => 'REJOWINANGUN SELATAN',
+            'KETERANGAN' => 'Ganti meter air pelanggan',
+            'SUDAH_DIKERJAKAN' => 1
+        ]
+    ],
     'transactions' => [
         [
             'ID' => 74867,
-            'NOREAL' => 'RM25050081',
+            'NO_PERMOHONAN' => 'LK25050081',
             'TANGGAL' => '2025-05-20',
             'NO_PDAM' => '33072454',
-            'STPLYN_ID' => 'PG',
-            'NAMA_LAYANAN' => 'PINDAH GOLONGAN',
+            'KERUSAKAN' => 'GM',
             'NAMA_PELANGGAN' => 'NY. BUDIYANA',
             'NAMA_KELURAHAN' => 'REJOWINANGUN SELATAN',
-            'KETERANGAN' => 'PG DARI GOLONGAN IIA3 MENJADI IIA2'
+            'KETERANGAN' => 'Ganti meter air pelanggan',
+            'SUDAH_DIKERJAKAN' => 1
         ]
     ],
     'execution_time_ms' => 0.5

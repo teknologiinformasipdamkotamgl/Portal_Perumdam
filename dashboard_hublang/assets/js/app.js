@@ -343,6 +343,8 @@ function setConnectionStatusBadge(isLive) {
 // Slide 1: Rekapitulasi Realisasi Layanan Hublang
 // ------------------------------------------
 let activeRekapPeriode = localStorage.getItem('hublang_rekap_periode') || '';
+let latestRekapData = null;
+let activeLkTableMode = 'rekap'; // 'rekap' | 'detail'
 
 async function fetchRekapitulasiLayanan(periode) {
   try {
@@ -414,82 +416,182 @@ function updateRekapitulasiUI(res) {
   if (elTttCount) elTttCount.textContent = `${formatNumber(sm.tutup_total)} TTL`;
   if (elBukaKembali) elBukaKembali.textContent = formatNumber(sm.buka_kembali);
 
-  // Render Charts
+  latestRekapData = res;
+
+  // Update Badge Summary Laporan Kerusakan di Header Chart 1
+  const lkSummary = res.laporan_kerusakan_summary || null;
+  const lkSummaryBadge = document.getElementById('rekapLkSummaryBadge');
+  if (lkSummaryBadge && lkSummary) {
+    lkSummaryBadge.innerHTML = `Total: <span class="text-cyan-400 font-bold">${formatNumber(lkSummary.total_pelayanan)}</span> • Sudah: <span class="text-emerald-400 font-bold">${formatNumber(lkSummary.sudah_dikerjakan)}</span> • Belum: <span class="text-rose-400 font-bold">${formatNumber(lkSummary.belum_dikerjakan)}</span>`;
+  }
+
+  // Render Chart Permohonan Laporan Kerusakan
   if (window.HublangCharts) {
-    if (res.services_breakdown) {
+    if (res.laporan_kerusakan) {
+      window.HublangCharts.renderRekapServicesChart(res.laporan_kerusakan);
+    } else if (res.services_breakdown) {
       window.HublangCharts.renderRekapServicesChart(res.services_breakdown);
     }
-    if (res.trend) {
-      window.HublangCharts.renderRekapTrendChart(res.trend);
-    }
   }
 
-  // Update Transactions Table
-  const tableBody = document.getElementById('rekapTransactionsTableBody');
-  const countBadge = document.getElementById('rekapTableCountBadge');
-  if (countBadge && res.transactions) {
-    countBadge.textContent = `${res.transactions.length} Realisasi`;
-  }
-
-  if (tableBody) {
-    if (!res.transactions || res.transactions.length === 0) {
-      tableBody.innerHTML = `
-        <tr>
-          <td colspan="5" class="text-center py-8 text-slate-500 font-medium">
-            Tidak ada transaksi realisasi pada periode ini
-          </td>
-        </tr>`;
-      return;
-    }
-
-    const badgeClasses = {
-      'TST': 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-      'TTS': 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-      'TTT': 'bg-rose-500/15 text-rose-400 border-rose-500/30',
-      'TTL': 'bg-rose-500/15 text-rose-400 border-rose-500/30',
-      'BN':  'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-      'BKN': 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
-      'BK':  'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
-      'PK':  'bg-blue-500/15 text-blue-400 border-blue-500/30',
-      'PKN': 'bg-blue-500/15 text-blue-400 border-blue-500/30',
-      'PG':  'bg-purple-500/15 text-purple-400 border-purple-500/30',
-      'PL':  'bg-pink-500/15 text-pink-400 border-pink-500/30',
-      'GM':  'bg-teal-500/15 text-teal-400 border-teal-500/30'
-    };
-
-    tableBody.innerHTML = res.transactions.map((tx) => {
-      const bClass = badgeClasses[tx.STPLYN_ID] || 'bg-slate-700/50 text-slate-300 border-slate-600/50';
-      return `
-        <tr class="hover:bg-slate-800/40 transition-colors border-b border-slate-800/60">
-          <td class="py-2 px-2.5 font-mono text-[11px] whitespace-nowrap text-cyan-400 font-semibold">
-            ${escapeHtml(tx.NOREAL)}
-            <div class="text-[10px] text-slate-400 font-normal">${escapeHtml(tx.TANGGAL)}</div>
-          </td>
-          <td class="py-2 px-2.5">
-            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold border ${bClass} whitespace-nowrap">
-              ${escapeHtml(tx.STPLYN_ID)} - ${escapeHtml(tx.NAMA_LAYANAN)}
-            </span>
-          </td>
-          <td class="py-2 px-2.5 font-medium text-slate-200">
-            <div class="font-bold text-xs text-white truncate max-w-[170px]" title="${escapeHtml(tx.NAMA_PELANGGAN)}">
-              ${escapeHtml(tx.NAMA_PELANGGAN)}
-            </div>
-            <div class="text-[10px] font-mono text-slate-400">${escapeHtml(tx.NO_PDAM)}</div>
-          </td>
-          <td class="py-2 px-2.5 text-[11px] text-slate-300 whitespace-nowrap">
-            ${escapeHtml(tx.NAMA_KELURAHAN)}
-          </td>
-          <td class="py-2 px-2.5 text-[11px] text-slate-400 truncate max-w-[200px]" title="${escapeHtml(tx.KETERANGAN)}">
-            ${escapeHtml(tx.KETERANGAN)}
-          </td>
-        </tr>
-      `;
-    }).join('');
-  }
+  // Render Rincian Laporan Kerusakan Table (Mode Rekap / Detail)
+  renderRekapKerusakanTable(res);
 
   if (dashboardSwiper && dashboardSwiper.activeIndex === 0) {
     triggerTableAutoScroll(0);
   }
+}
+
+function renderRekapKerusakanTable(res) {
+  if (!res) return;
+  const tableHead = document.getElementById('rekapTransactionsTableHead');
+  const tableBody = document.getElementById('rekapTransactionsTableBody');
+  const tableFoot = document.getElementById('rekapTransactionsTableFoot');
+  const countBadge = document.getElementById('rekapTableCountBadge');
+  const btnRekap = document.getElementById('btnLkModeRekap');
+  const btnDetail = document.getElementById('btnLkModeDetail');
+
+  if (btnRekap && btnDetail) {
+    if (activeLkTableMode === 'rekap') {
+      btnRekap.className = 'px-2 py-0.5 rounded-md bg-emerald-600 text-white transition-colors cursor-pointer';
+      btnDetail.className = 'px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition-colors cursor-pointer';
+    } else {
+      btnRekap.className = 'px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition-colors cursor-pointer';
+      btnDetail.className = 'px-2 py-0.5 rounded-md bg-emerald-600 text-white transition-colors cursor-pointer';
+    }
+  }
+
+  const lkList = Array.isArray(res.laporan_kerusakan) ? res.laporan_kerusakan : [];
+  const lkSummary = res.laporan_kerusakan_summary || {
+    total_pelayanan: lkList.reduce((acc, r) => acc + Number(r.total_pelayanan || 0), 0),
+    sudah_dikerjakan: lkList.reduce((acc, r) => acc + Number(r.sudah_dikerjakan || 0), 0),
+    belum_dikerjakan: lkList.reduce((acc, r) => acc + Number(r.belum_dikerjakan || 0), 0),
+    persen_selesai: 0
+  };
+  if (lkSummary.total_pelayanan > 0 && !lkSummary.persen_selesai) {
+    lkSummary.persen_selesai = Number(((lkSummary.sudah_dikerjakan / lkSummary.total_pelayanan) * 100).toFixed(1));
+  }
+
+  if (activeLkTableMode === 'rekap') {
+    if (countBadge) {
+      countBadge.textContent = `${formatNumber(lkSummary.total_pelayanan)} LK`;
+    }
+    if (tableHead) {
+      tableHead.innerHTML = `
+        <tr class="border-b border-slate-800 text-[11px] font-bold text-slate-400 uppercase">
+          <th class="py-2 px-2 text-center w-8">No</th>
+          <th class="py-2 px-2">Jenis Kerusakan</th>
+          <th class="py-2 px-2 text-right">Sudah</th>
+          <th class="py-2 px-2 text-right">Belum</th>
+          <th class="py-2 px-2 text-right">Total</th>
+          <th class="py-2 px-2 text-right">%</th>
+        </tr>
+      `;
+    }
+
+    if (!tableBody) return;
+    if (lkList.length === 0) {
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="6" class="text-center py-8 text-slate-500 font-medium">
+            Tidak ada permohonan laporan kerusakan pada periode ini
+          </td>
+        </tr>`;
+      if (tableFoot) tableFoot.innerHTML = '';
+      return;
+    }
+
+    tableBody.innerHTML = lkList.map((row, idx) => {
+      const sudah = Number(row.sudah_dikerjakan || 0);
+      const belum = Number(row.belum_dikerjakan || 0);
+      const total = Number(row.total_pelayanan || 0);
+      const pct = row.persen_selesai !== undefined ? Number(row.persen_selesai) : (total > 0 ? Number(((sudah / total) * 100).toFixed(1)) : 0);
+      const pctColor = pct >= 95 ? 'text-emerald-400' : (pct >= 80 ? 'text-amber-400' : 'text-rose-400');
+      const belumBadge = belum > 0
+        ? `<span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/30 font-mono font-bold text-[11px]">${formatNumber(belum)}</span>`
+        : `<span class="text-slate-500 font-mono">0</span>`;
+
+      return `
+        <tr class="hover:bg-slate-800/40 transition-colors border-b border-slate-800/60">
+          <td class="py-2 px-2 text-center font-mono text-[11px] text-slate-400">${idx + 1}</td>
+          <td class="py-2 px-2 font-bold text-xs text-white">${escapeHtml(row.kerusakan)}</td>
+          <td class="py-2 px-2 text-right font-mono font-bold text-emerald-400">${formatNumber(sudah)}</td>
+          <td class="py-2 px-2 text-right">${belumBadge}</td>
+          <td class="py-2 px-2 text-right font-mono font-black text-cyan-400">${formatNumber(total)}</td>
+          <td class="py-2 px-2 text-right font-mono font-bold ${pctColor}">${pct.toFixed(1)}%</td>
+        </tr>
+      `;
+    }).join('');
+
+    if (tableFoot) {
+      tableFoot.innerHTML = `
+        <tr class="bg-slate-900/95">
+          <td colspan="2" class="py-2 px-2 text-left uppercase tracking-wider text-slate-200">Total (${lkList.length} Jenis)</td>
+          <td class="py-2 px-2 text-right font-mono text-emerald-400">${formatNumber(lkSummary.sudah_dikerjakan)}</td>
+          <td class="py-2 px-2 text-right font-mono text-rose-400">${formatNumber(lkSummary.belum_dikerjakan)}</td>
+          <td class="py-2 px-2 text-right font-mono text-cyan-300">${formatNumber(lkSummary.total_pelayanan)}</td>
+          <td class="py-2 px-2 text-right font-mono text-emerald-300">${Number(lkSummary.persen_selesai || 0).toFixed(1)}%</td>
+        </tr>
+      `;
+    }
+    return;
+  }
+
+  // Mode Detail: Daftar Permohonan LK per Pelanggan
+  const detailList = Array.isArray(res.laporan_kerusakan_detail) ? res.laporan_kerusakan_detail : (res.transactions || []);
+  if (countBadge) {
+    countBadge.textContent = `${detailList.length} Tiket`;
+  }
+  if (tableHead) {
+    tableHead.innerHTML = `
+      <tr class="border-b border-slate-800 text-[11px] font-bold text-slate-400 uppercase">
+        <th class="py-2 px-2">No. Mohon / Tgl</th>
+        <th class="py-2 px-2">Kerusakan</th>
+        <th class="py-2 px-2">Pelanggan</th>
+        <th class="py-2 px-2 text-center">Status</th>
+      </tr>
+    `;
+  }
+  if (tableFoot) tableFoot.innerHTML = '';
+  if (!tableBody) return;
+
+  if (detailList.length === 0) {
+    tableBody.innerHTML = `
+      <tr>
+        <td colspan="4" class="text-center py-8 text-slate-500 font-medium">
+          Tidak ada detail permohonan laporan kerusakan pada periode ini
+        </td>
+      </tr>`;
+    return;
+  }
+
+  tableBody.innerHTML = detailList.map((tx) => {
+    const isSudah = Number(tx.SUDAH_DIKERJAKAN) === 1;
+    const statusBadge = isSudah
+      ? '<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">Sudah</span>'
+      : '<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30 whitespace-nowrap">Belum</span>';
+
+    return `
+      <tr class="hover:bg-slate-800/40 transition-colors border-b border-slate-800/60">
+        <td class="py-2 px-2 font-mono text-[11px] whitespace-nowrap text-cyan-400 font-semibold">
+          ${escapeHtml(tx.NO_PERMOHONAN)}
+          <div class="text-[10px] text-slate-400 font-normal">${escapeHtml(tx.TANGGAL)}</div>
+        </td>
+        <td class="py-2 px-2">
+          <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap">
+            ${escapeHtml(tx.KERUSAKAN)}
+          </span>
+        </td>
+        <td class="py-2 px-2 font-medium text-slate-200">
+          <div class="font-bold text-xs text-white truncate max-w-[155px]" title="${escapeHtml(tx.NAMA_PELANGGAN)}">
+            ${escapeHtml(tx.NAMA_PELANGGAN)}
+          </div>
+          <div class="text-[10px] font-mono text-slate-400">${escapeHtml(tx.NO_PDAM)} • ${escapeHtml(tx.NAMA_KELURAHAN)}</div>
+        </td>
+        <td class="py-2 px-2 text-center">${statusBadge}</td>
+      </tr>
+    `;
+  }).join('');
 }
 
 // Fallback dummy jika masih dipanggil
@@ -1363,6 +1465,21 @@ function setupRekapEventListeners() {
       if (val) {
         fetchRekapitulasiLayanan(val);
       }
+    });
+  }
+
+  const btnRekap = document.getElementById('btnLkModeRekap');
+  const btnDetail = document.getElementById('btnLkModeDetail');
+  if (btnRekap) {
+    btnRekap.addEventListener('click', () => {
+      activeLkTableMode = 'rekap';
+      if (latestRekapData) renderRekapKerusakanTable(latestRekapData);
+    });
+  }
+  if (btnDetail) {
+    btnDetail.addEventListener('click', () => {
+      activeLkTableMode = 'detail';
+      if (latestRekapData) renderRekapKerusakanTable(latestRekapData);
     });
   }
 }

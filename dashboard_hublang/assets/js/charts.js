@@ -16,9 +16,53 @@ const kioskDataLabelsPlugin = {
     const { ctx } = chart;
     const chartType = chart.config.type;
     const isHorizontal = chart.config.options && chart.config.options.indexAxis === 'y';
+    const isStackedX = Boolean(chart.config.options && chart.config.options.scales && chart.config.options.scales.x && chart.config.options.scales.x.stacked);
 
     ctx.save();
     ctx.font = "bold 13px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+
+    // Khusus Horizontal Stacked Bar: gambar total rapi di ujung kanan batang
+    if (chartType === 'bar' && isHorizontal && isStackedX) {
+      const labelCount = (chart.data.labels || []).length;
+      for (let index = 0; index < labelCount; index++) {
+        let total = 0;
+        let belumVal = 0;
+        let maxX = 0;
+        let barY = null;
+        chart.data.datasets.forEach((ds, dsIdx) => {
+          const meta = chart.getDatasetMeta(dsIdx);
+          if (meta.hidden) return;
+          const v = Number(ds.data[index] || 0);
+          total += v;
+          if (dsIdx === 1) belumVal = v;
+          const el = meta.data[index];
+          if (el) {
+            if (el.x > maxX) maxX = el.x;
+            barY = el.y;
+          }
+        });
+        if (barY === null || total <= 0) continue;
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+        ctx.shadowBlur = 3;
+        const totalText = total.toLocaleString('id-ID');
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText(totalText, maxX + 6, barY);
+
+        if (belumVal > 0) {
+          const totalWidth = ctx.measureText(totalText).width;
+          ctx.font = "bold 11px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          ctx.fillStyle = '#fb7185';
+          ctx.fillText(`(${belumVal.toLocaleString('id-ID')} blm)`, maxX + 10 + totalWidth, barY);
+          ctx.font = "bold 13px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        }
+        ctx.shadowBlur = 0;
+      }
+      ctx.restore();
+      return;
+    }
 
     chart.data.datasets.forEach((dataset, datasetIndex) => {
       const meta = chart.getDatasetMeta(datasetIndex);
@@ -429,15 +473,25 @@ function renderCategoryChart(catData) {
  * Render Horizontal Bar Chart Proporsi Jenis Realisasi Layanan Hublang (Slide 1)
  * @param {Array} servicesList 
  */
-function renderRekapServicesChart(servicesList) {
-  if (!servicesList || !Array.isArray(servicesList)) return;
+/**
+ * Render Horizontal Stacked Bar Chart Permohonan Laporan Kerusakan (Slide 1)
+ * @param {Array} kerusakanList [{ kerusakan, sudah_dikerjakan, belum_dikerjakan, total_pelayanan }]
+ */
+function renderRekapServicesChart(kerusakanList) {
+  if (!kerusakanList || !Array.isArray(kerusakanList)) return;
 
-  // Urutkan & ambil top 8 layanan agar muat pas di container tanpa overflow
-  const sorted = [...servicesList].sort((a, b) => b.jumlah - a.jumlah).slice(0, 8);
-  const labels = sorted.map(s => s.nama);
-  const values = sorted.map(s => s.jumlah);
-  const bgColors = sorted.map(s => s.warna ? s.warna + 'dd' : 'rgba(6, 182, 212, 0.8)');
-  const borderColors = sorted.map(s => s.warna || '#06b6d4');
+  // Urutkan & ambil top 15 jenis kerusakan (tampilan full height lebih lega)
+  const sorted = [...kerusakanList]
+    .sort((a, b) => Number(b.total_pelayanan ?? b.jumlah ?? 0) - Number(a.total_pelayanan ?? a.jumlah ?? 0))
+    .slice(0, 15);
+
+  const labels = sorted.map(item => item.kerusakan || item.nama || '-');
+  const sudahValues = sorted.map(item => Number(item.sudah_dikerjakan ?? item.jumlah ?? 0));
+  const belumValues = sorted.map(item => Number(item.belum_dikerjakan ?? 0));
+
+  const isDark = document.documentElement.classList.contains('dark');
+  const textColor = isDark ? '#e2e8f0' : '#1e293b';
+  const gridColor = isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(15, 23, 42, 0.08)';
 
   const config = {
     type: 'bar',
@@ -445,12 +499,21 @@ function renderRekapServicesChart(servicesList) {
       labels: labels,
       datasets: [
         {
-          label: 'Jumlah Realisasi',
-          data: values,
-          backgroundColor: bgColors,
-          borderColor: borderColors,
-          borderWidth: 1.5,
-          borderRadius: 6,
+          label: 'Sudah Dikerjakan',
+          data: sudahValues,
+          backgroundColor: 'rgba(16, 185, 129, 0.88)',
+          borderColor: '#10b981',
+          borderWidth: 1,
+          borderRadius: 4,
+          borderSkipped: false
+        },
+        {
+          label: 'Belum Dikerjakan',
+          data: belumValues,
+          backgroundColor: 'rgba(244, 63, 94, 0.90)',
+          borderColor: '#f43f5e',
+          borderWidth: 1,
+          borderRadius: 4,
           borderSkipped: false
         }
       ]
@@ -460,14 +523,39 @@ function renderRekapServicesChart(servicesList) {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: { display: false }
+        legend: {
+          display: true,
+          position: 'top',
+          align: 'end',
+          labels: {
+            color: textColor,
+            boxWidth: 10,
+            boxHeight: 10,
+            padding: 10,
+            font: { size: 10, weight: 'bold' }
+          }
+        },
+        tooltip: {
+          mode: 'index',
+          intersect: false,
+          callbacks: {
+            afterBody: function(items) {
+              if (!items || !items.length) return '';
+              const idx = items[0].dataIndex;
+              const tot = (sudahValues[idx] || 0) + (belumValues[idx] || 0);
+              const pct = tot > 0 ? ((sudahValues[idx] / tot) * 100).toFixed(1) : '0.0';
+              return `Total Pelayanan: ${tot.toLocaleString('id-ID')} (${pct}% selesai)`;
+            }
+          }
+        }
       },
       scales: {
         x: {
+          stacked: true,
           beginAtZero: true,
-          grace: '18%',
+          grace: '24%',
           grid: {
-            color: 'rgba(255, 255, 255, 0.05)',
+            color: gridColor,
             drawBorder: false
           },
           ticks: {
@@ -476,10 +564,11 @@ function renderRekapServicesChart(servicesList) {
           }
         },
         y: {
+          stacked: true,
           grid: { display: false },
           ticks: {
-            font: { size: 11, weight: '600' },
-            color: '#e2e8f0'
+            font: { size: 12, weight: '700' },
+            color: textColor
           }
         }
       }
@@ -490,8 +579,8 @@ function renderRekapServicesChart(servicesList) {
 }
 
 /**
- * Render Line Chart Tren Dinamika Realisasi Layanan (Slide 1)
- * @param {object} trendData { labels: [], data: [] }
+ * Render Line Chart Tren Dinamika Permohonan Laporan Kerusakan (Slide 1)
+ * @param {object} trendData { labels: [], total: [], sudah_dikerjakan: [], belum_dikerjakan: [] }
  */
 function renderRekapTrendChart(trendData) {
   if (!trendData || !trendData.labels) return;
@@ -500,34 +589,62 @@ function renderRekapTrendChart(trendData) {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
 
-  let gradient = 'rgba(6, 182, 212, 0.2)';
+  let gradientTotal = 'rgba(6, 182, 212, 0.18)';
   try {
     const g = ctx.createLinearGradient(0, 0, 0, 220);
-    g.addColorStop(0, 'rgba(6, 182, 212, 0.45)');
+    g.addColorStop(0, 'rgba(6, 182, 212, 0.35)');
     g.addColorStop(1, 'rgba(6, 182, 212, 0.0)');
-    gradient = g;
+    gradientTotal = g;
   } catch (e) {}
+
+  const totalSeries = Array.isArray(trendData.total) ? trendData.total : (trendData.data || []);
+  const sudahSeries = Array.isArray(trendData.sudah_dikerjakan) ? trendData.sudah_dikerjakan : null;
+  const belumSeries = Array.isArray(trendData.belum_dikerjakan) ? trendData.belum_dikerjakan : [];
+
+  const isDark = document.documentElement.classList.contains('dark');
+  const textColor = isDark ? '#cbd5e1' : '#334155';
+  const gridColor = isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(15, 23, 42, 0.08)';
+
+  const datasets = [
+    {
+      label: 'Total Permohonan LK',
+      data: totalSeries,
+      borderColor: '#06b6d4',
+      backgroundColor: gradientTotal,
+      borderWidth: 2.5,
+      tension: 0.35,
+      fill: true,
+      pointBackgroundColor: '#06b6d4',
+      pointBorderColor: '#ffffff',
+      pointBorderWidth: 1.5,
+      pointRadius: 3.5,
+      pointHoverRadius: 6
+    }
+  ];
+
+  if (sudahSeries) {
+    datasets.push({
+      label: 'Sudah Dikerjakan',
+      data: sudahSeries,
+      borderColor: '#10b981',
+      backgroundColor: 'transparent',
+      borderWidth: 2,
+      borderDash: [5, 3],
+      tension: 0.35,
+      fill: false,
+      pointBackgroundColor: '#10b981',
+      pointBorderColor: '#ffffff',
+      pointBorderWidth: 1.5,
+      pointRadius: 3,
+      pointHoverRadius: 5
+    });
+  }
 
   const config = {
     type: 'line',
     data: {
       labels: trendData.labels,
-      datasets: [
-        {
-          label: 'Realisasi Layanan',
-          data: trendData.data,
-          borderColor: '#06b6d4',
-          backgroundColor: gradient,
-          borderWidth: 2.5,
-          tension: 0.35,
-          fill: true,
-          pointBackgroundColor: '#06b6d4',
-          pointBorderColor: '#ffffff',
-          pointBorderWidth: 1.5,
-          pointRadius: 4,
-          pointHoverRadius: 6
-        }
-      ]
+      datasets: datasets
     },
     options: {
       responsive: true,
@@ -537,12 +654,33 @@ function renderRekapTrendChart(trendData) {
         intersect: false
       },
       plugins: {
-        legend: { display: false }
+        legend: {
+          display: true,
+          position: 'top',
+          align: 'end',
+          labels: {
+            color: textColor,
+            boxWidth: 10,
+            boxHeight: 10,
+            padding: 10,
+            font: { size: 10, weight: 'bold' }
+          }
+        },
+        tooltip: {
+          callbacks: {
+            afterBody: function(items) {
+              if (!items || !items.length || !belumSeries.length) return '';
+              const idx = items[0].dataIndex;
+              const blm = Number(belumSeries[idx] || 0);
+              return `Belum Dikerjakan: ${blm.toLocaleString('id-ID')}`;
+            }
+          }
+        }
       },
       scales: {
         x: {
           grid: {
-            color: 'rgba(255, 255, 255, 0.05)',
+            color: gridColor,
             drawBorder: false
           },
           ticks: {
@@ -552,9 +690,9 @@ function renderRekapTrendChart(trendData) {
         },
         y: {
           beginAtZero: true,
-          grace: '15%',
+          grace: '18%',
           grid: {
-            color: 'rgba(255, 255, 255, 0.05)',
+            color: gridColor,
             drawBorder: false
           },
           ticks: {

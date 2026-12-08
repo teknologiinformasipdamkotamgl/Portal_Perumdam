@@ -204,66 +204,61 @@
   <!-- ======================================================== -->
   <div class="max-w-[1920px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
     
-    <!-- Left Column: 2 Charts (7 Cols) -->
-    <div class="lg:col-span-7 flex flex-col space-y-4">
-      <!-- Chart 1: Distribusi Jenis Layanan -->
+    <!-- Left Column: Full-Height Chart Permohonan Laporan Kerusakan (7 Cols) -->
+    <div class="lg:col-span-7 flex flex-col">
+      <!-- Chart 1: Distribusi Permohonan Laporan Kerusakan -->
       <div class="glass-card rounded-xl p-4 flex-1 flex flex-col justify-between">
-        <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center justify-between gap-2 mb-3">
           <div class="flex items-center space-x-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
-            <span class="text-sm font-bold text-white uppercase tracking-wider">Distribusi Jenis Realisasi Layanan</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span class="text-sm font-bold text-white uppercase tracking-wider">Permohonan Laporan Kerusakan</span>
           </div>
-          <span class="text-xs text-slate-400">Permohonan Terbanyak</span>
+          <span id="rekapLkSummaryBadge" class="text-xs text-slate-300 font-mono">Total: -</span>
         </div>
-        <div class="relative w-full h-[220px]">
+        <div class="relative w-full flex-1 min-h-[440px]">
           <canvas id="chartRekapServices"></canvas>
-        </div>
-      </div>
-
-      <!-- Chart 2: Tren Dinamika Pelayanan -->
-      <div class="glass-card rounded-xl p-4 flex-1 flex flex-col justify-between">
-        <div class="flex items-center justify-between mb-2">
-          <div class="flex items-center space-x-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-            <span class="text-sm font-bold text-white uppercase tracking-wider">Tren Dinamika Pelayanan Periode Ini</span>
-          </div>
-          <span class="text-xs font-semibold text-cyan-400 bg-cyan-950/60 px-2 py-0.5 rounded border border-cyan-800/60">Grafik Aktivitas</span>
-        </div>
-        <div class="relative w-full h-[220px]">
-          <canvas id="chartRekapTrend"></canvas>
         </div>
       </div>
     </div>
 
-    <!-- Right Column: Transactions Table (5 Cols) -->
+    <!-- Right Column: Rincian Laporan Kerusakan Table (5 Cols) -->
     <div class="lg:col-span-5 flex flex-col h-full">
       <div class="glass-card rounded-xl p-4 flex-1 flex flex-col justify-between overflow-hidden">
-        <div class="flex items-center justify-between mb-3 shrink-0">
+        <div class="flex items-center justify-between gap-2 mb-3 shrink-0">
           <div>
-            <span class="text-sm font-bold text-white uppercase tracking-wider block">Daftar Realisasi Layanan Pelanggan</span>
-            <span class="text-xs text-slate-400">Data riil transaksi SPD_REALMOHON</span>
+            <span class="text-sm font-bold text-white uppercase tracking-wider block">Rincian Laporan Kerusakan</span>
+            <span class="text-xs text-slate-400">Permohonan LK (SPD_LGMOHON)</span>
           </div>
-          <span id="rekapTableCountBadge" class="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-            Memuat...
-          </span>
+          <div class="flex items-center space-x-2 shrink-0">
+            <div class="inline-flex rounded-lg bg-slate-900/90 border border-slate-700/80 p-0.5 text-[11px] font-bold">
+              <button type="button" id="btnLkModeRekap" class="px-2.5 py-0.5 rounded-md bg-emerald-600 text-white transition-colors cursor-pointer">Rekap</button>
+              <button type="button" id="btnLkModeDetail" class="px-2.5 py-0.5 rounded-md text-slate-400 hover:text-white transition-colors cursor-pointer">Detail</button>
+            </div>
+            <span id="rekapTableCountBadge" class="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              Memuat...
+            </span>
+          </div>
         </div>
 
         <div class="overflow-x-auto overflow-y-auto custom-scrollbar flex-1 max-h-[500px]">
           <table class="w-full text-left border-collapse">
-            <thead class="sticky top-0 bg-slate-900/95 backdrop-blur z-10">
+            <thead id="rekapTransactionsTableHead" class="sticky top-0 bg-slate-900/95 backdrop-blur z-10">
               <tr class="border-b border-slate-800 text-[11px] font-bold text-slate-400 uppercase">
-                <th class="py-2 px-2.5">No. Real / Tgl</th>
-                <th class="py-2 px-2.5">Layanan</th>
-                <th class="py-2 px-2.5">Pelanggan</th>
-                <th class="py-2 px-2.5">Kelurahan</th>
-                <th class="py-2 px-2.5">Keterangan</th>
+                <th class="py-2 px-2 text-center w-8">No</th>
+                <th class="py-2 px-2">Jenis Kerusakan</th>
+                <th class="py-2 px-2 text-right">Sudah</th>
+                <th class="py-2 px-2 text-right">Belum</th>
+                <th class="py-2 px-2 text-right">Total</th>
+                <th class="py-2 px-2 text-right">%</th>
               </tr>
             </thead>
             <tbody id="rekapTransactionsTableBody" class="text-xs font-medium divide-y divide-slate-800/60">
               <tr>
-                <td colspan="5" class="text-center py-12 text-slate-500">Memuat data realisasi layanan...</td>
+                <td colspan="6" class="text-center py-12 text-slate-500">Memuat rincian laporan kerusakan...</td>
               </tr>
             </tbody>
+            <tfoot id="rekapTransactionsTableFoot" class="sticky bottom-0 z-10 bg-slate-950 font-black text-xs border-t-2 border-slate-700 text-white">
+            </tfoot>
           </table>
         </div>
       </div>
@@ -320,65 +315,98 @@
         document.getElementById('rekapTttCount').textContent = formatNumber(sm.tutup_total) + ' TTL';
         document.getElementById('rekapBukaKembali').textContent = formatNumber(sm.buka_kembali);
 
+        // Badge Summary Laporan Kerusakan
+        window._latestRekapStandalone = data;
+        const lkSum = data.laporan_kerusakan_summary || null;
+        const lkBadge = document.getElementById('rekapLkSummaryBadge');
+        if (lkBadge && lkSum) {
+          lkBadge.innerHTML = 'Total: <span class="text-cyan-400 font-bold">' + formatNumber(lkSum.total_pelayanan) + '</span> • Sudah: <span class="text-emerald-400 font-bold">' + formatNumber(lkSum.sudah_dikerjakan) + '</span> • Belum: <span class="text-rose-400 font-bold">' + formatNumber(lkSum.belum_dikerjakan) + '</span>';
+        }
+
         // Charts
-        if (window.HublangCharts) {
-          if (data.services_breakdown) window.HublangCharts.renderRekapServicesChart(data.services_breakdown);
-          if (data.trend) window.HublangCharts.renderRekapTrendChart(data.trend);
+        if (window.HublangCharts && data.laporan_kerusakan) {
+          window.HublangCharts.renderRekapServicesChart(data.laporan_kerusakan);
         }
 
         // Table
-        const tb = document.getElementById('rekapTransactionsTableBody');
-        document.getElementById('rekapTableCountBadge').textContent = (data.transactions ? data.transactions.length : 0) + ' Realisasi';
-
-        if (tb && data.transactions) {
-          const badgeClasses = {
-            'TST': 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-            'TTS': 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-            'TTT': 'bg-rose-500/15 text-rose-400 border-rose-500/30',
-            'TTL': 'bg-rose-500/15 text-rose-400 border-rose-500/30',
-            'BN':  'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-            'BKN': 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
-            'BK':  'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
-            'PK':  'bg-blue-500/15 text-blue-400 border-blue-500/30',
-            'PKN': 'bg-blue-500/15 text-blue-400 border-blue-500/30',
-            'PG':  'bg-purple-500/15 text-purple-400 border-purple-500/30',
-            'PL':  'bg-pink-500/15 text-pink-400 border-pink-500/30',
-            'GM':  'bg-teal-500/15 text-teal-400 border-teal-500/30'
-          };
-
-          tb.innerHTML = data.transactions.map(tx => {
-            const bClass = badgeClasses[tx.STPLYN_ID] || 'bg-slate-700/50 text-slate-300 border-slate-600/50';
-            return `
-              <tr class="hover:bg-slate-800/40 transition-colors border-b border-slate-800/60">
-                <td class="py-2 px-2.5 font-mono text-[11px] whitespace-nowrap text-cyan-400 font-semibold">
-                  ${escapeHtml(tx.NOREAL)}
-                  <div class="text-[10px] text-slate-400 font-normal">${escapeHtml(tx.TANGGAL)}</div>
-                </td>
-                <td class="py-2 px-2.5">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold border ${bClass} whitespace-nowrap">
-                    ${escapeHtml(tx.STPLYN_ID)} - ${escapeHtml(tx.NAMA_LAYANAN)}
-                  </span>
-                </td>
-                <td class="py-2 px-2.5 font-medium text-slate-200">
-                  <div class="font-bold text-xs text-white truncate max-w-[170px]" title="${escapeHtml(tx.NAMA_PELANGGAN)}">
-                    ${escapeHtml(tx.NAMA_PELANGGAN)}
-                  </div>
-                  <div class="text-[10px] font-mono text-slate-400">${escapeHtml(tx.NO_PDAM)}</div>
-                </td>
-                <td class="py-2 px-2.5 text-[11px] text-slate-300 whitespace-nowrap">
-                  ${escapeHtml(tx.NAMA_KELURAHAN)}
-                </td>
-                <td class="py-2 px-2.5 text-[11px] text-slate-400 truncate max-w-[200px]" title="${escapeHtml(tx.KETERANGAN)}">
-                  ${escapeHtml(tx.KETERANGAN)}
-                </td>
-              </tr>
-            `;
-          }).join('');
-        }
+        renderStandaloneLkTable(data);
 
       } catch (err) {
         console.error(err);
       }
+    }
+
+    let standaloneLkMode = 'rekap';
+    function renderStandaloneLkTable(data) {
+      const th = document.getElementById('rekapTransactionsTableHead');
+      const tb = document.getElementById('rekapTransactionsTableBody');
+      const tf = document.getElementById('rekapTransactionsTableFoot');
+      const badge = document.getElementById('rekapTableCountBadge');
+      const btnRekap = document.getElementById('btnLkModeRekap');
+      const btnDetail = document.getElementById('btnLkModeDetail');
+
+      if (btnRekap && btnDetail) {
+        btnRekap.className = standaloneLkMode === 'rekap'
+          ? 'px-2.5 py-0.5 rounded-md bg-emerald-600 text-white transition-colors cursor-pointer'
+          : 'px-2.5 py-0.5 rounded-md text-slate-400 hover:text-white transition-colors cursor-pointer';
+        btnDetail.className = standaloneLkMode === 'detail'
+          ? 'px-2.5 py-0.5 rounded-md bg-emerald-600 text-white transition-colors cursor-pointer'
+          : 'px-2.5 py-0.5 rounded-md text-slate-400 hover:text-white transition-colors cursor-pointer';
+      }
+
+      const lkList = Array.isArray(data.laporan_kerusakan) ? data.laporan_kerusakan : [];
+      const lkSum = data.laporan_kerusakan_summary || { total_pelayanan: 0, sudah_dikerjakan: 0, belum_dikerjakan: 0, persen_selesai: 0 };
+
+      if (standaloneLkMode === 'rekap') {
+        badge.textContent = formatNumber(lkSum.total_pelayanan) + ' LK';
+        th.innerHTML = '<tr class="border-b border-slate-800 text-[11px] font-bold text-slate-400 uppercase"><th class="py-2 px-2 text-center w-8">No</th><th class="py-2 px-2">Jenis Kerusakan</th><th class="py-2 px-2 text-right">Sudah</th><th class="py-2 px-2 text-right">Belum</th><th class="py-2 px-2 text-right">Total</th><th class="py-2 px-2 text-right">%</th></tr>';
+        if (!lkList.length) {
+          tb.innerHTML = '<tr><td colspan="6" class="text-center py-10 text-slate-500">Tidak ada permohonan laporan kerusakan pada periode ini</td></tr>';
+          tf.innerHTML = '';
+          return;
+        }
+        tb.innerHTML = lkList.map((row, idx) => {
+          const sudah = Number(row.sudah_dikerjakan || 0);
+          const belum = Number(row.belum_dikerjakan || 0);
+          const total = Number(row.total_pelayanan || 0);
+          const pct = Number(row.persen_selesai || 0);
+          const pctColor = pct >= 95 ? 'text-emerald-400' : (pct >= 80 ? 'text-amber-400' : 'text-rose-400');
+          const belumHtml = belum > 0
+            ? '<span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/30 font-mono font-bold text-[11px]">' + formatNumber(belum) + '</span>'
+            : '<span class="text-slate-500 font-mono">0</span>';
+          return '<tr class="hover:bg-slate-800/40 transition-colors border-b border-slate-800/60">' +
+            '<td class="py-2 px-2 text-center font-mono text-[11px] text-slate-400">' + (idx + 1) + '</td>' +
+            '<td class="py-2 px-2 font-bold text-xs text-white">' + escapeHtml(row.kerusakan) + '</td>' +
+            '<td class="py-2 px-2 text-right font-mono font-bold text-emerald-400">' + formatNumber(sudah) + '</td>' +
+            '<td class="py-2 px-2 text-right">' + belumHtml + '</td>' +
+            '<td class="py-2 px-2 text-right font-mono font-black text-cyan-400">' + formatNumber(total) + '</td>' +
+            '<td class="py-2 px-2 text-right font-mono font-bold ' + pctColor + '">' + pct.toFixed(1) + '%</td>' +
+            '</tr>';
+        }).join('');
+        tf.innerHTML = '<tr class="bg-slate-900/95"><td colspan="2" class="py-2 px-2 text-left uppercase tracking-wider text-slate-200">Total (' + lkList.length + ' Jenis)</td><td class="py-2 px-2 text-right font-mono text-emerald-400">' + formatNumber(lkSum.sudah_dikerjakan) + '</td><td class="py-2 px-2 text-right font-mono text-rose-400">' + formatNumber(lkSum.belum_dikerjakan) + '</td><td class="py-2 px-2 text-right font-mono text-cyan-300">' + formatNumber(lkSum.total_pelayanan) + '</td><td class="py-2 px-2 text-right font-mono text-emerald-300">' + Number(lkSum.persen_selesai || 0).toFixed(1) + '%</td></tr>';
+        return;
+      }
+
+      const detailList = Array.isArray(data.laporan_kerusakan_detail) ? data.laporan_kerusakan_detail : [];
+      badge.textContent = detailList.length + ' Tiket';
+      th.innerHTML = '<tr class="border-b border-slate-800 text-[11px] font-bold text-slate-400 uppercase"><th class="py-2 px-2">No. Mohon / Tgl</th><th class="py-2 px-2">Kerusakan</th><th class="py-2 px-2">Pelanggan</th><th class="py-2 px-2 text-center">Status</th></tr>';
+      tf.innerHTML = '';
+      if (!detailList.length) {
+        tb.innerHTML = '<tr><td colspan="4" class="text-center py-10 text-slate-500">Tidak ada detail laporan kerusakan pada periode ini</td></tr>';
+        return;
+      }
+      tb.innerHTML = detailList.map(tx => {
+        const isSudah = Number(tx.SUDAH_DIKERJAKAN) === 1;
+        const stBadge = isSudah
+          ? '<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Sudah</span>'
+          : '<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">Belum</span>';
+        return '<tr class="hover:bg-slate-800/40 transition-colors border-b border-slate-800/60">' +
+          '<td class="py-2 px-2 font-mono text-[11px] whitespace-nowrap text-cyan-400 font-semibold">' + escapeHtml(tx.NO_PERMOHONAN) + '<div class="text-[10px] text-slate-400 font-normal">' + escapeHtml(tx.TANGGAL) + '</div></td>' +
+          '<td class="py-2 px-2"><span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap">' + escapeHtml(tx.KERUSAKAN) + '</span></td>' +
+          '<td class="py-2 px-2"><div class="font-bold text-xs text-white truncate max-w-[160px]">' + escapeHtml(tx.NAMA_PELANGGAN) + '</div><div class="text-[10px] font-mono text-slate-400">' + escapeHtml(tx.NO_PDAM) + ' • ' + escapeHtml(tx.NAMA_KELURAHAN) + '</div></td>' +
+          '<td class="py-2 px-2 text-center">' + stBadge + '</td>' +
+          '</tr>';
+      }).join('');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -398,6 +426,21 @@
           document.getElementById('themeIconLight').classList.toggle('hidden', !isDark);
           document.getElementById('themeIconDark').classList.toggle('hidden', isDark);
           if (window.HublangCharts) window.HublangCharts.updateTheme(isDark);
+        });
+      }
+
+      const btnRekap = document.getElementById('btnLkModeRekap');
+      const btnDetail = document.getElementById('btnLkModeDetail');
+      if (btnRekap) {
+        btnRekap.addEventListener('click', () => {
+          standaloneLkMode = 'rekap';
+          if (window._latestRekapStandalone) renderStandaloneLkTable(window._latestRekapStandalone);
+        });
+      }
+      if (btnDetail) {
+        btnDetail.addEventListener('click', () => {
+          standaloneLkMode = 'detail';
+          if (window._latestRekapStandalone) renderStandaloneLkTable(window._latestRekapStandalone);
         });
       }
 
