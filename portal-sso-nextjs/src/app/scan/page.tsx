@@ -486,19 +486,6 @@ export default function PosScanPage() {
                       <SwitchCamera size={14} className="stroke-[2.5]" />
                       <span>Kamera Depan</span>
                     </button>
-
-                    {/* Quick Flip Toggle Button */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedCameraId("");
-                        setFacingMode((prev) => (prev === "environment" ? "user" : "environment"));
-                      }}
-                      title="Balik Arah Kamera"
-                      className="p-1.5 rounded-xl bg-slate-950 border border-slate-800 text-cyan-400 hover:text-white hover:bg-slate-800 transition-colors active:scale-95"
-                    >
-                      <RefreshCw size={14} className="stroke-[2.5]" />
-                    </button>
                   </div>
 
                   {/* Device Dropdown if multiple hardware cameras detected */}

@@ -4,8 +4,7 @@ import { redirect } from "next/navigation";
 import AdminSidebarNav from "./AdminSidebarNav";
 import LogoutButton from "./LogoutButton";
 import AdminHeader from "@/components/AdminHeader";
-import Link from "next/link";
-import { Droplets, ChevronLeft } from "lucide-react";
+import { Droplets } from "lucide-react";
 import { PORTAL_URL, PRESENSI_URL } from "@/lib/urls";
 import AdminShell from "./AdminShell";
 
@@ -27,16 +26,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <p className="text-sm font-bold leading-none" style={{ color: "var(--text-primary)" }}>Perumdam</p>
           <p className="text-xs leading-none mt-0.5" style={{ color: "var(--text-muted)" }}>Presensi</p>
         </div>
-      </div>
-
-      {/* Back to portal */}
-      <div className="px-3 pt-3">
-        <Link href={PORTAL_URL}
-          className="sidebar-link flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium"
-          style={{ color: "var(--accent)" }}>
-          <ChevronLeft className="w-4 h-4" />
-          Kembali ke Portal
-        </Link>
       </div>
 
       {/* Nav Items */}

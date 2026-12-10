@@ -50,9 +50,9 @@ export default function AdminSidebarNav() {
     <nav className="flex-1 py-4 px-3 space-y-0.5 overflow-y-auto">
       <a
         href={`${PORTAL_URL}?from_module=1`}
-        className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors mb-3 border border-cyan-500/20 bg-cyan-950/20 text-cyan-400 hover:bg-cyan-900/30"
+        className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors mb-3 border border-cyan-500/30 bg-cyan-50 dark:bg-cyan-950/20 text-cyan-700 dark:text-cyan-400 hover:bg-cyan-100 dark:hover:bg-cyan-900/30"
       >
-        <ChevronLeft className="w-4 h-4 shrink-0 text-cyan-400" />
+        <ChevronLeft className="w-4 h-4 shrink-0 text-cyan-600 dark:text-cyan-400" />
         Kembali ke Portal
       </a>
 
