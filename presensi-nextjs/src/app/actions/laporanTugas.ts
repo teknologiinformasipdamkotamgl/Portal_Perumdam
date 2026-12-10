@@ -24,6 +24,28 @@ function formatDurasi(menit: number): string {
   return `${h} jam ${m} mnt`;
 }
 
+// Helper format Date(@db.Time) atau string menjadi "HH:mm"
+function formatTimeStr(d: Date | string | null | undefined): string | null {
+  if (!d) return null;
+  if (typeof d === "string") {
+    if (d.includes(":")) {
+      const parts = d.split(":");
+      return `${parts[0].padStart(2, "0")}:${parts[1].padStart(2, "0")}`;
+    }
+    return d;
+  }
+  const date = new Date(d);
+  if (isNaN(date.getTime())) return null;
+  return `${date.getUTCHours().toString().padStart(2, "0")}:${date.getUTCMinutes().toString().padStart(2, "0")}`;
+}
+
+function toMenit(hhmm: string | null): number | null {
+  if (!hhmm || !hhmm.includes(":")) return null;
+  const [h, m] = hhmm.split(":").map(Number);
+  if (isNaN(h) || isNaN(m)) return null;
+  return h * 60 + m;
+}
+
 export type LaporanFilterOptions = {
   month: string; // Format YYYY-MM (e.g. 2026-11)
   bagian?: string;
@@ -76,6 +98,11 @@ export async function getLaporanTugasData(options: LaporanFilterOptions) {
         rekapLemburPegawai: [],
         rekapDinasPegawai: [],
         rekapPribadiPegawai: [],
+        terlambatList: [],
+        pulangAwalList: [],
+        overtimeList: [],
+        rekapTerlambatPegawai: [],
+        rekapOvertimePegawai: [],
         summary: {
           totalSesiLembur: 0,
           totalMenitLembur: 0,
@@ -86,6 +113,15 @@ export async function getLaporanTugasData(options: LaporanFilterOptions) {
           totalIzinPribadi: 0,
           totalMenitPribadi: 0,
           totalDurasiPribadiLabel: "0 jam 0 mnt",
+          totalTerlambat: 0,
+          totalMenitTerlambat: 0,
+          totalDurasiTerlambatLabel: "0 jam 0 mnt",
+          totalPulangAwal: 0,
+          totalMenitPulangAwal: 0,
+          totalDurasiPulangAwalLabel: "0 jam 0 mnt",
+          totalOvertime: 0,
+          totalMenitOvertime: 0,
+          totalDurasiOvertimeLabel: "0 jam 0 mnt",
           totalPegawaiTerlibat: 0,
         },
       };
@@ -292,10 +328,190 @@ export async function getLaporanTugasData(options: LaporanFilterOptions) {
       }))
       .sort((a, b) => b.jumlah_pribadi - a.jumlah_pribadi || b.total_menit_pribadi - a.total_menit_pribadi);
 
-    // 7. Ringkasan KPI
+    // 7. Ambil data Presensi Harian (Terlambat, Pulang Awal, Overtime Harian >= 30 mnt)
+    const rawPresensi = await prisma.presensi.findMany({
+      where: {
+        id_pegawai: { in: pegawaiIds },
+        tanggal_masuk: { gte: startDate, lte: endDate },
+      },
+      orderBy: [{ tanggal_masuk: "asc" }, { id: "asc" }],
+    });
+
+    const OVERTIME_MIN_MENIT = 30;
+    const terlambatList: any[] = [];
+    const pulangAwalList: any[] = [];
+    const overtimeList: any[] = [];
+
+    for (const p of rawPresensi) {
+      if (p.keterangan && p.keterangan.trim() !== "") continue;
+      const peg = pegawaiMap.get(p.id_pegawai);
+      if (!peg) continue;
+
+      const tglStr = p.tanggal_masuk ? p.tanggal_masuk.toISOString().split("T")[0] : "";
+      const jamMasuk = formatTimeStr(p.jam_masuk);
+      const jamMasukKantor = formatTimeStr(p.jam_masuk_kantor) || "07:30";
+      const jamKeluar = formatTimeStr(p.jam_keluar);
+      const jamPulangKantor = formatTimeStr(p.jam_pulang_kantor) || "15:30";
+
+      const mMasuk = toMenit(jamMasuk);
+      const mMasukKantor = toMenit(jamMasukKantor);
+      if (mMasuk !== null && mMasukKantor !== null && mMasuk > mMasukKantor) {
+        const diff = mMasuk - mMasukKantor;
+        terlambatList.push({
+          id: p.id,
+          id_pegawai: p.id_pegawai,
+          nama_pegawai: peg.nama || "Unknown",
+          nik: peg.nik || "-",
+          bagian: peg.bagian || "-",
+          jabatan: peg.jabatan || "-",
+          tanggal_str: tglStr,
+          jam_jadwal: jamMasukKantor,
+          jam_aktual: jamMasuk,
+          durasi_menit: diff,
+          durasi_label: formatDurasi(diff),
+          shift: p.shift || "-",
+        });
+      }
+
+      const mKeluar = toMenit(jamKeluar);
+      const mPulangKantor = toMenit(jamPulangKantor);
+      if (mKeluar !== null && mPulangKantor !== null) {
+        if (mKeluar < mPulangKantor) {
+          const diff = mPulangKantor - mKeluar;
+          pulangAwalList.push({
+            id: p.id,
+            id_pegawai: p.id_pegawai,
+            nama_pegawai: peg.nama || "Unknown",
+            nik: peg.nik || "-",
+            bagian: peg.bagian || "-",
+            jabatan: peg.jabatan || "-",
+            tanggal_str: tglStr,
+            jam_jadwal: jamPulangKantor,
+            jam_aktual: jamKeluar,
+            durasi_menit: diff,
+            durasi_label: formatDurasi(diff),
+            shift: p.shift || "-",
+          });
+        } else if (mKeluar - mPulangKantor >= OVERTIME_MIN_MENIT) {
+          const diff = mKeluar - mPulangKantor;
+          overtimeList.push({
+            id: p.id,
+            id_pegawai: p.id_pegawai,
+            nama_pegawai: peg.nama || "Unknown",
+            nik: peg.nik || "-",
+            bagian: peg.bagian || "-",
+            jabatan: peg.jabatan || "-",
+            tanggal_str: tglStr,
+            jam_jadwal: jamPulangKantor,
+            jam_aktual: jamKeluar,
+            durasi_menit: diff,
+            durasi_label: formatDurasi(diff),
+            shift: p.shift || "-",
+          });
+        }
+      }
+    }
+
+    // Agregasi Per-Pegawai Terlambat (+ info Pulang Awal)
+    const rekapTerlambatMap = new Map<number, {
+      id_pegawai: number;
+      nama: string;
+      nik: string;
+      bagian: string;
+      jabatan: string;
+      jumlah_terlambat: number;
+      total_menit_terlambat: number;
+      jumlah_pulang_awal: number;
+      total_menit_pulang_awal: number;
+    }>();
+
+    for (const item of terlambatList) {
+      if (!rekapTerlambatMap.has(item.id_pegawai)) {
+        rekapTerlambatMap.set(item.id_pegawai, {
+          id_pegawai: item.id_pegawai,
+          nama: item.nama_pegawai,
+          nik: item.nik,
+          bagian: item.bagian,
+          jabatan: item.jabatan,
+          jumlah_terlambat: 0,
+          total_menit_terlambat: 0,
+          jumlah_pulang_awal: 0,
+          total_menit_pulang_awal: 0,
+        });
+      }
+      const agg = rekapTerlambatMap.get(item.id_pegawai)!;
+      agg.jumlah_terlambat += 1;
+      agg.total_menit_terlambat += item.durasi_menit;
+    }
+    for (const item of pulangAwalList) {
+      if (!rekapTerlambatMap.has(item.id_pegawai)) {
+        rekapTerlambatMap.set(item.id_pegawai, {
+          id_pegawai: item.id_pegawai,
+          nama: item.nama_pegawai,
+          nik: item.nik,
+          bagian: item.bagian,
+          jabatan: item.jabatan,
+          jumlah_terlambat: 0,
+          total_menit_terlambat: 0,
+          jumlah_pulang_awal: 0,
+          total_menit_pulang_awal: 0,
+        });
+      }
+      const agg = rekapTerlambatMap.get(item.id_pegawai)!;
+      agg.jumlah_pulang_awal += 1;
+      agg.total_menit_pulang_awal += item.durasi_menit;
+    }
+
+    const rekapTerlambatPegawai = Array.from(rekapTerlambatMap.values())
+      .map((item) => ({
+        ...item,
+        total_durasi_terlambat_label: formatDurasi(item.total_menit_terlambat),
+        total_durasi_pulang_awal_label: formatDurasi(item.total_menit_pulang_awal),
+      }))
+      .sort((a, b) => b.total_menit_terlambat - a.total_menit_terlambat || b.jumlah_terlambat - a.jumlah_terlambat);
+
+    // Agregasi Per-Pegawai Overtime Harian
+    const rekapOvertimeMap = new Map<number, {
+      id_pegawai: number;
+      nama: string;
+      nik: string;
+      bagian: string;
+      jabatan: string;
+      jumlah_overtime: number;
+      total_menit_overtime: number;
+    }>();
+
+    for (const item of overtimeList) {
+      if (!rekapOvertimeMap.has(item.id_pegawai)) {
+        rekapOvertimeMap.set(item.id_pegawai, {
+          id_pegawai: item.id_pegawai,
+          nama: item.nama_pegawai,
+          nik: item.nik,
+          bagian: item.bagian,
+          jabatan: item.jabatan,
+          jumlah_overtime: 0,
+          total_menit_overtime: 0,
+        });
+      }
+      const agg = rekapOvertimeMap.get(item.id_pegawai)!;
+      agg.jumlah_overtime += 1;
+      agg.total_menit_overtime += item.durasi_menit;
+    }
+
+    const rekapOvertimePegawai = Array.from(rekapOvertimeMap.values())
+      .map((item) => ({
+        ...item,
+        total_durasi_label: formatDurasi(item.total_menit_overtime),
+      }))
+      .sort((a, b) => b.total_menit_overtime - a.total_menit_overtime || b.jumlah_overtime - a.jumlah_overtime);
+
+    // 8. Ringkasan KPI
     const totalMenitLembur = lemburList.reduce((acc, curr) => acc + curr.durasi_menit, 0);
     const totalMenitDinas = dinasLuarList.reduce((acc, curr) => acc + curr.durasi_menit, 0);
     const totalMenitPribadi = izinPribadiList.reduce((acc, curr) => acc + curr.durasi_menit, 0);
+    const totalMenitTerlambat = terlambatList.reduce((acc, curr) => acc + curr.durasi_menit, 0);
+    const totalMenitPulangAwal = pulangAwalList.reduce((acc, curr) => acc + curr.durasi_menit, 0);
+    const totalMenitOvertime = overtimeList.reduce((acc, curr) => acc + curr.durasi_menit, 0);
 
     const uniquePegawaiTerlibat = new Set([
       ...lemburList.map((l) => l.id_pegawai),
@@ -310,6 +526,11 @@ export async function getLaporanTugasData(options: LaporanFilterOptions) {
       rekapLemburPegawai,
       rekapDinasPegawai,
       rekapPribadiPegawai,
+      terlambatList,
+      pulangAwalList,
+      overtimeList,
+      rekapTerlambatPegawai,
+      rekapOvertimePegawai,
       summary: {
         totalSesiLembur: lemburList.length,
         totalMenitLembur,
@@ -320,6 +541,15 @@ export async function getLaporanTugasData(options: LaporanFilterOptions) {
         totalIzinPribadi: izinPribadiList.length,
         totalMenitPribadi,
         totalDurasiPribadiLabel: formatDurasi(totalMenitPribadi),
+        totalTerlambat: terlambatList.length,
+        totalMenitTerlambat,
+        totalDurasiTerlambatLabel: formatDurasi(totalMenitTerlambat),
+        totalPulangAwal: pulangAwalList.length,
+        totalMenitPulangAwal,
+        totalDurasiPulangAwalLabel: formatDurasi(totalMenitPulangAwal),
+        totalOvertime: overtimeList.length,
+        totalMenitOvertime,
+        totalDurasiOvertimeLabel: formatDurasi(totalMenitOvertime),
         totalPegawaiTerlibat: uniquePegawaiTerlibat,
       },
     };

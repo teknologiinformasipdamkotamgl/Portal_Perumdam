@@ -18,7 +18,9 @@ import {
   X,
   ExternalLink,
   ChevronRight,
-  FileSpreadsheet
+  FileSpreadsheet,
+  AlertTriangle,
+  Timer
 } from "lucide-react";
 import { downloadStyledExcel } from "@/lib/exportExcelClient";
 
@@ -41,14 +43,14 @@ export default function LaporanTugasClient({
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  // 3 Tab Utama yang Terpisah: 'lembur' | 'dinas' | 'pribadi'
-  const [activeTab, setActiveTab] = useState<"lembur" | "dinas" | "pribadi">("lembur");
+  // 5 Tab Utama: 'lembur' | 'dinas' | 'pribadi' | 'terlambat' | 'overtime'
+  const [activeTab, setActiveTab] = useState<"lembur" | "dinas" | "pribadi" | "terlambat" | "overtime">("lembur");
   const [subView, setSubView] = useState<"rekap" | "detail">("rekap");
   const [searchTerm, setSearchTerm] = useState(searchQuery);
 
-  // Modal State untuk Rincian Per Pegawai (3 Tab: 'lembur' | 'dinas' | 'pribadi')
+  // Modal State untuk Rincian Per Pegawai
   const [modalPegawai, setModalPegawai] = useState<any | null>(null);
-  const [modalTab, setModalTab] = useState<"lembur" | "dinas" | "pribadi">("lembur");
+  const [modalTab, setModalTab] = useState<"lembur" | "dinas" | "pribadi" | "terlambat" | "overtime">("lembur");
 
   const summary = initialData?.summary || {
     totalSesiLembur: 0,
@@ -60,16 +62,30 @@ export default function LaporanTugasClient({
     totalIzinPribadi: 0,
     totalMenitPribadi: 0,
     totalDurasiPribadiLabel: "0 jam 0 mnt",
+    totalTerlambat: 0,
+    totalMenitTerlambat: 0,
+    totalDurasiTerlambatLabel: "0 jam 0 mnt",
+    totalPulangAwal: 0,
+    totalMenitPulangAwal: 0,
+    totalDurasiPulangAwalLabel: "0 jam 0 mnt",
+    totalOvertime: 0,
+    totalMenitOvertime: 0,
+    totalDurasiOvertimeLabel: "0 jam 0 mnt",
     totalPegawaiTerlibat: 0,
   };
 
   const lemburList = initialData?.lemburList || [];
   const dinasLuarList = initialData?.dinasLuarList || [];
   const izinPribadiList = initialData?.izinPribadiList || [];
+  const terlambatList = initialData?.terlambatList || [];
+  const pulangAwalList = initialData?.pulangAwalList || [];
+  const overtimeList = initialData?.overtimeList || [];
 
   const rekapLemburPegawai = initialData?.rekapLemburPegawai || [];
   const rekapDinasPegawai = initialData?.rekapDinasPegawai || [];
   const rekapPribadiPegawai = initialData?.rekapPribadiPegawai || [];
+  const rekapTerlambatPegawai = initialData?.rekapTerlambatPegawai || [];
+  const rekapOvertimePegawai = initialData?.rekapOvertimePegawai || [];
 
   // Update query params
   const handleFilterChange = (newParams: { month?: string; bagian?: string; search?: string }) => {
@@ -114,11 +130,22 @@ export default function LaporanTugasClient({
   const currentPegawaiPribadi = modalPegawai
     ? izinPribadiList.filter((p: any) => p.id_pegawai === modalPegawai.id_pegawai)
     : [];
+  const currentPegawaiTerlambat = modalPegawai
+    ? terlambatList.filter((t: any) => t.id_pegawai === modalPegawai.id_pegawai)
+    : [];
+  const currentPegawaiPulangAwal = modalPegawai
+    ? pulangAwalList.filter((p: any) => p.id_pegawai === modalPegawai.id_pegawai)
+    : [];
+  const currentPegawaiOvertime = modalPegawai
+    ? overtimeList.filter((o: any) => o.id_pegawai === modalPegawai.id_pegawai)
+    : [];
 
   // Total durasi khusus pegawai yang sedang dipilih di modal
   const modalTotalMenitLembur = currentPegawaiLembur.reduce((a: number, c: any) => a + (c.durasi_menit || 0), 0);
   const modalTotalMenitDinas = currentPegawaiDinas.reduce((a: number, c: any) => a + (c.durasi_menit || 0), 0);
   const modalTotalMenitPribadi = currentPegawaiPribadi.reduce((a: number, c: any) => a + (c.durasi_menit || 0), 0);
+  const modalTotalMenitTerlambat = currentPegawaiTerlambat.reduce((a: number, c: any) => a + (c.durasi_menit || 0), 0);
+  const modalTotalMenitOvertime = currentPegawaiOvertime.reduce((a: number, c: any) => a + (c.durasi_menit || 0), 0);
 
   const formatMinToLabel = (m: number) => {
     if (m <= 0) return "0 jam 0 mnt";
@@ -207,7 +234,7 @@ export default function LaporanTugasClient({
           idx + 1, item.tanggal, item.nik, item.nama_pegawai, item.bagian, item.keperluan, item.jam_keluar, item.jam_masuk || "-", item.jam_keluar_aktual || "-", item.jam_masuk_aktual || "-", item.durasi_label, item.nama_atasan, item.status, item.petugas_scan,
         ]);
       }
-    } else {
+    } else if (activeTab === "pribadi") {
       if (subView === "rekap") {
         headers = ["No", "NIK", "Nama Pegawai", "Bagian", "Jabatan", "Jumlah Izin Pribadi", "Total Waktu Izin Pribadi", "Total Menit"];
         rows = rekapPribadiPegawai.map((item: any, idx: number) => [
@@ -217,6 +244,30 @@ export default function LaporanTugasClient({
         headers = ["No", "Tanggal", "NIK", "Nama Pegawai", "Bagian", "Keperluan Izin Pribadi", "Rencana Keluar", "Rencana Masuk", "Aktual Keluar", "Aktual Masuk", "Durasi di Luar", "Atasan", "Status", "Petugas Pos Scan"];
         rows = izinPribadiList.map((item: any, idx: number) => [
           idx + 1, item.tanggal, item.nik, item.nama_pegawai, item.bagian, item.keperluan, item.jam_keluar, item.jam_masuk || "-", item.jam_keluar_aktual || "-", item.jam_masuk_aktual || "-", item.durasi_label, item.nama_atasan, item.status, item.petugas_scan,
+        ]);
+      }
+    } else if (activeTab === "terlambat") {
+      if (subView === "rekap") {
+        headers = ["No", "NIK", "Nama Pegawai", "Bagian", "Jabatan", "Jml Terlambat", "Total Durasi Terlambat", "Jml Pulang Awal", "Total Pulang Awal"];
+        rows = rekapTerlambatPegawai.map((item: any, idx: number) => [
+          idx + 1, item.nik, item.nama, item.bagian, item.jabatan, item.jumlah_terlambat, item.total_durasi_terlambat_label, item.jumlah_pulang_awal, item.total_durasi_pulang_awal_label,
+        ]);
+      } else {
+        headers = ["No", "Tanggal", "NIK", "Nama Pegawai", "Bagian", "Jadwal Masuk", "Jam Masuk Aktual", "Durasi Terlambat", "Shift"];
+        rows = terlambatList.map((item: any, idx: number) => [
+          idx + 1, item.tanggal_str, item.nik, item.nama_pegawai, item.bagian, item.jam_jadwal, item.jam_aktual, item.durasi_label, item.shift,
+        ]);
+      }
+    } else if (activeTab === "overtime") {
+      if (subView === "rekap") {
+        headers = ["No", "NIK", "Nama Pegawai", "Bagian", "Jabatan", "Jumlah Overtime", "Total Durasi Overtime", "Total Menit"];
+        rows = rekapOvertimePegawai.map((item: any, idx: number) => [
+          idx + 1, item.nik, item.nama, item.bagian, item.jabatan, item.jumlah_overtime, item.total_durasi_label, item.total_menit_overtime,
+        ]);
+      } else {
+        headers = ["No", "Tanggal", "NIK", "Nama Pegawai", "Bagian", "Jadwal Pulang", "Jam Pulang Aktual", "Durasi Overtime", "Shift"];
+        rows = overtimeList.map((item: any, idx: number) => [
+          idx + 1, item.tanggal_str, item.nik, item.nama_pegawai, item.bagian, item.jam_jadwal, item.jam_aktual, item.durasi_label, item.shift,
         ]);
       }
     }
@@ -346,8 +397,8 @@ export default function LaporanTugasClient({
         </div>
       </div>
 
-      {/* 3. KPI Summary Cards (4 Kartu Terpisah & Seimbang) */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 print:grid-cols-4">
+      {/* 3. KPI Summary Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 print:grid-cols-6">
         {/* Kartu Lembur */}
         <div className="bg-white dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between">
@@ -393,6 +444,38 @@ export default function LaporanTugasClient({
           </p>
           <span className="text-[11px] text-purple-600 dark:text-purple-400 font-medium">
             Total {summary.totalDurasiPribadiLabel}
+          </span>
+        </div>
+
+        {/* Kartu Terlambat */}
+        <div className="bg-white dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">Terlambat Masuk</span>
+            <div className="p-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
+              <AlertTriangle size={16} />
+            </div>
+          </div>
+          <p className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">
+            {summary.totalTerlambat} <span className="text-xs font-normal text-slate-500">kali</span>
+          </p>
+          <span className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">
+            Total {summary.totalDurasiTerlambatLabel}
+          </span>
+        </div>
+
+        {/* Kartu Overtime Harian */}
+        <div className="bg-white dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">Overtime Harian</span>
+            <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <Timer size={16} />
+            </div>
+          </div>
+          <p className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">
+            {summary.totalOvertime} <span className="text-xs font-normal text-slate-500">kali</span>
+          </p>
+          <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+            Total {summary.totalDurasiOvertimeLabel}
           </span>
         </div>
 
@@ -452,6 +535,32 @@ export default function LaporanTugasClient({
           >
             <UserCheck size={14} />
             <span>Rekap Izin Pribadi ({izinPribadiList.length})</span>
+          </button>
+
+          {/* Tab 4: Terlambat & Pulang Awal */}
+          <button
+            onClick={() => setActiveTab("terlambat")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+              activeTab === "terlambat"
+                ? "bg-rose-600 text-white shadow-md shadow-rose-900/20"
+                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+            }`}
+          >
+            <AlertTriangle size={14} />
+            <span>Terlambat ({terlambatList.length})</span>
+          </button>
+
+          {/* Tab 5: Overtime Harian */}
+          <button
+            onClick={() => setActiveTab("overtime")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+              activeTab === "overtime"
+                ? "bg-emerald-600 text-white shadow-md shadow-emerald-900/20"
+                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+            }`}
+          >
+            <Timer size={14} />
+            <span>Overtime Harian ({overtimeList.length})</span>
           </button>
         </div>
 
@@ -937,6 +1046,218 @@ export default function LaporanTugasClient({
             )}
           </div>
         )}
+
+        {/* ============================================================ */}
+        {/* TAB 4: REKAP TERLAMBAT & PULANG AWAL */}
+        {/* ============================================================ */}
+        {activeTab === "terlambat" && (
+          <div>
+            {subView === "rekap" ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">
+                      <th className="py-3.5 px-4 w-12 text-center">No</th>
+                      <th className="py-3.5 px-4">Pegawai</th>
+                      <th className="py-3.5 px-4">Bagian & Jabatan</th>
+                      <th className="py-3.5 px-4 text-center">Terlambat</th>
+                      <th className="py-3.5 px-4 text-right">Total Durasi Terlambat</th>
+                      <th className="py-3.5 px-4 text-center">Pulang Awal</th>
+                      <th className="py-3.5 px-4 text-right">Total Pulang Awal</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                    {rekapTerlambatPegawai.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="py-12 text-center text-slate-400">
+                          Tidak ada data keterlambatan atau pulang awal di bulan {formatMonthTitle(selectedMonth)}.
+                        </td>
+                      </tr>
+                    ) : (
+                      rekapTerlambatPegawai.map((item: any, idx: number) => (
+                        <tr
+                          key={item.id_pegawai}
+                          onClick={() => handleOpenDetailModal(item)}
+                          className="hover:bg-rose-50/50 dark:hover:bg-rose-950/10 transition-colors cursor-pointer group"
+                        >
+                          <td className="py-3 px-4 text-center text-slate-400 font-mono">{idx + 1}</td>
+                          <td className="py-3 px-4">
+                            <div className="font-bold text-slate-900 dark:text-white group-hover:text-rose-500 flex items-center gap-1.5 transition-colors">
+                              <span>{item.nama}</span>
+                              <ChevronRight size={14} className="opacity-0 group-hover:opacity-100 transition-opacity text-rose-500" />
+                            </div>
+                            <div className="text-[11px] font-mono text-slate-400">NIK: {item.nik}</div>
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="font-semibold text-slate-700 dark:text-slate-300">{item.bagian}</div>
+                            <div className="text-[11px] text-slate-400">{item.jabatan}</div>
+                          </td>
+                          <td className="py-3 px-4 text-center">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+                              {item.jumlah_terlambat} kali
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-right font-mono font-bold text-rose-600 dark:text-rose-400">
+                            {item.total_durasi_terlambat_label}
+                          </td>
+                          <td className="py-3 px-4 text-center">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20">
+                              {item.jumlah_pulang_awal} kali
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-right font-mono font-bold text-orange-600 dark:text-orange-400">
+                            {item.total_durasi_pulang_awal_label}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">
+                      <th className="py-3.5 px-4 w-12 text-center">No</th>
+                      <th className="py-3.5 px-4">Tanggal</th>
+                      <th className="py-3.5 px-4">Pegawai</th>
+                      <th className="py-3.5 px-4">Jadwal Masuk</th>
+                      <th className="py-3.5 px-4">Jam Masuk Aktual</th>
+                      <th className="py-3.5 px-4 text-right">Durasi Terlambat</th>
+                      <th className="py-3.5 px-4 text-center">Shift</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                    {terlambatList.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="py-12 text-center text-slate-400">
+                          Tidak ada log keterlambatan pada bulan {formatMonthTitle(selectedMonth)}.
+                        </td>
+                      </tr>
+                    ) : (
+                      terlambatList.map((item: any, idx: number) => (
+                        <tr key={`${item.id}-${idx}`} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors">
+                          <td className="py-3 px-4 text-center text-slate-400 font-mono">{idx + 1}</td>
+                          <td className="py-3 px-4 font-mono font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">{item.tanggal_str}</td>
+                          <td className="py-3 px-4">
+                            <div className="font-bold text-slate-900 dark:text-white">{item.nama_pegawai}</div>
+                            <div className="text-[11px] text-slate-400">{item.bagian} • {item.nik}</div>
+                          </td>
+                          <td className="py-3 px-4 font-mono text-slate-500">{item.jam_jadwal}</td>
+                          <td className="py-3 px-4 font-mono font-bold text-slate-900 dark:text-white">{item.jam_aktual}</td>
+                          <td className="py-3 px-4 text-right font-mono font-bold text-rose-600 dark:text-rose-400">{item.durasi_label}</td>
+                          <td className="py-3 px-4 text-center font-mono text-slate-500">{item.shift}</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ============================================================ */}
+        {/* TAB 5: REKAP OVERTIME HARIAN (>= 30 MENIT) */}
+        {/* ============================================================ */}
+        {activeTab === "overtime" && (
+          <div>
+            {subView === "rekap" ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">
+                      <th className="py-3.5 px-4 w-12 text-center">No</th>
+                      <th className="py-3.5 px-4">Pegawai</th>
+                      <th className="py-3.5 px-4">Bagian & Jabatan</th>
+                      <th className="py-3.5 px-4 text-center">Frekuensi Overtime</th>
+                      <th className="py-3.5 px-4 text-right">Total Durasi Overtime</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                    {rekapOvertimePegawai.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="py-12 text-center text-slate-400">
+                          Tidak ada data overtime harian (&ge; 30 menit) di bulan {formatMonthTitle(selectedMonth)}.
+                        </td>
+                      </tr>
+                    ) : (
+                      rekapOvertimePegawai.map((item: any, idx: number) => (
+                        <tr
+                          key={item.id_pegawai}
+                          onClick={() => handleOpenDetailModal(item)}
+                          className="hover:bg-emerald-50/50 dark:hover:bg-emerald-950/10 transition-colors cursor-pointer group"
+                        >
+                          <td className="py-3 px-4 text-center text-slate-400 font-mono">{idx + 1}</td>
+                          <td className="py-3 px-4">
+                            <div className="font-bold text-slate-900 dark:text-white group-hover:text-emerald-500 flex items-center gap-1.5 transition-colors">
+                              <span>{item.nama}</span>
+                              <ChevronRight size={14} className="opacity-0 group-hover:opacity-100 transition-opacity text-emerald-500" />
+                            </div>
+                            <div className="text-[11px] font-mono text-slate-400">NIK: {item.nik}</div>
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="font-semibold text-slate-700 dark:text-slate-300">{item.bagian}</div>
+                            <div className="text-[11px] text-slate-400">{item.jabatan}</div>
+                          </td>
+                          <td className="py-3 px-4 text-center">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                              {item.jumlah_overtime} kali
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                            {item.total_durasi_label}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">
+                      <th className="py-3.5 px-4 w-12 text-center">No</th>
+                      <th className="py-3.5 px-4">Tanggal</th>
+                      <th className="py-3.5 px-4">Pegawai</th>
+                      <th className="py-3.5 px-4">Jadwal Pulang</th>
+                      <th className="py-3.5 px-4">Jam Pulang Aktual</th>
+                      <th className="py-3.5 px-4 text-right">Durasi Overtime</th>
+                      <th className="py-3.5 px-4 text-center">Shift</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                    {overtimeList.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="py-12 text-center text-slate-400">
+                          Tidak ada log overtime harian (&ge; 30 menit) di bulan {formatMonthTitle(selectedMonth)}.
+                        </td>
+                      </tr>
+                    ) : (
+                      overtimeList.map((item: any, idx: number) => (
+                        <tr key={`${item.id}-${idx}`} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors">
+                          <td className="py-3 px-4 text-center text-slate-400 font-mono">{idx + 1}</td>
+                          <td className="py-3 px-4 font-mono font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">{item.tanggal_str}</td>
+                          <td className="py-3 px-4">
+                            <div className="font-bold text-slate-900 dark:text-white">{item.nama_pegawai}</div>
+                            <div className="text-[11px] text-slate-400">{item.bagian} • {item.nik}</div>
+                          </td>
+                          <td className="py-3 px-4 font-mono text-slate-500">{item.jam_jadwal}</td>
+                          <td className="py-3 px-4 font-mono font-bold text-slate-900 dark:text-white">{item.jam_aktual}</td>
+                          <td className="py-3 px-4 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">{item.durasi_label}</td>
+                          <td className="py-3 px-4 text-center font-mono text-slate-500">{item.shift}</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* 6. Tanda Tangan Khusus Cetak (Print View) */}
@@ -991,8 +1312,8 @@ export default function LaporanTugasClient({
 
             {/* Modal Body */}
             <div className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
-              {/* Ringkasan 3 Kategori untuk Pegawai Ini */}
-              <div className="grid grid-cols-3 gap-3 text-xs">
+              {/* Ringkasan 5 Kategori untuk Pegawai Ini */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-xs">
                 {/* Lembur */}
                 <div 
                   onClick={() => setModalTab("lembur")}
@@ -1055,10 +1376,52 @@ export default function LaporanTugasClient({
                     {formatMinToLabel(modalTotalMenitPribadi)}
                   </span>
                 </div>
+
+                {/* Terlambat */}
+                <div 
+                  onClick={() => setModalTab("terlambat")}
+                  className={`p-3 rounded-2xl border transition-all cursor-pointer ${
+                    modalTab === "terlambat"
+                      ? "bg-rose-500/20 border-rose-500/50 shadow-xs"
+                      : "bg-rose-500/10 border-rose-500/20 hover:border-rose-500/40"
+                  }`}
+                >
+                  <span className="text-slate-500 dark:text-slate-400 block font-medium flex items-center gap-1">
+                    <AlertTriangle size={12} className="text-rose-500" />
+                    Terlambat:
+                  </span>
+                  <span className="text-base font-extrabold text-rose-600 dark:text-rose-400 font-mono mt-0.5 block">
+                    {currentPegawaiTerlambat.length} kali
+                  </span>
+                  <span className="text-[11px] text-slate-500 block">
+                    {formatMinToLabel(modalTotalMenitTerlambat)}{currentPegawaiPulangAwal.length > 0 ? ` • ${currentPegawaiPulangAwal.length} plg awal` : ""}
+                  </span>
+                </div>
+
+                {/* Overtime Harian */}
+                <div 
+                  onClick={() => setModalTab("overtime")}
+                  className={`p-3 rounded-2xl border transition-all cursor-pointer col-span-2 sm:col-span-1 ${
+                    modalTab === "overtime"
+                      ? "bg-emerald-500/20 border-emerald-500/50 shadow-xs"
+                      : "bg-emerald-500/10 border-emerald-500/20 hover:border-emerald-500/40"
+                  }`}
+                >
+                  <span className="text-slate-500 dark:text-slate-400 block font-medium flex items-center gap-1">
+                    <Timer size={12} className="text-emerald-500" />
+                    Overtime:
+                  </span>
+                  <span className="text-base font-extrabold text-emerald-600 dark:text-emerald-400 font-mono mt-0.5 block">
+                    {currentPegawaiOvertime.length} kali
+                  </span>
+                  <span className="text-[11px] text-slate-500 block">
+                    {formatMinToLabel(modalTotalMenitOvertime)}
+                  </span>
+                </div>
               </div>
 
-              {/* 3 Tab Selector di dalam Modal */}
-              <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+              {/* 5 Tab Selector di dalam Modal */}
+              <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
                 <button
                   type="button"
                   onClick={() => setModalTab("lembur")}
@@ -1094,6 +1457,30 @@ export default function LaporanTugasClient({
                 >
                   <UserCheck size={14} />
                   <span>Rincian Izin Pribadi ({currentPegawaiPribadi.length})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setModalTab("terlambat")}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+                    modalTab === "terlambat"
+                      ? "bg-rose-600 text-white shadow-xs"
+                      : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  }`}
+                >
+                  <AlertTriangle size={14} />
+                  <span>Terlambat &amp; Plg Awal ({currentPegawaiTerlambat.length + currentPegawaiPulangAwal.length})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setModalTab("overtime")}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+                    modalTab === "overtime"
+                      ? "bg-emerald-600 text-white shadow-xs"
+                      : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  }`}
+                >
+                  <Timer size={14} />
+                  <span>Overtime Harian ({currentPegawaiOvertime.length})</span>
                 </button>
               </div>
 
@@ -1295,6 +1682,122 @@ export default function LaporanTugasClient({
                                   {p.status}
                                 </span>
                               </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* Konten Tab Modal: 4. TERLAMBAT & PULANG AWAL */}
+              {modalTab === "terlambat" && (
+                <div className="space-y-4">
+                  <div className="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+                    <div className="px-4 py-2.5 bg-rose-50 dark:bg-rose-950/20 border-b border-slate-200 dark:border-slate-800 text-xs font-bold text-rose-700 dark:text-rose-400">
+                      Rincian Keterlambatan Masuk ({currentPegawaiTerlambat.length} kali)
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 uppercase font-bold border-b border-slate-200 dark:border-slate-800">
+                          <tr>
+                            <th className="py-2.5 px-3">Tanggal</th>
+                            <th className="py-2.5 px-3">Jadwal Masuk</th>
+                            <th className="py-2.5 px-3">Jam Aktual</th>
+                            <th className="py-2.5 px-3 text-right">Durasi Terlambat</th>
+                            <th className="py-2.5 px-3 text-center">Shift</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                          {currentPegawaiTerlambat.length === 0 ? (
+                            <tr>
+                              <td colSpan={5} className="py-6 text-center text-slate-400">
+                                Tidak ada keterlambatan di bulan {formatMonthTitle(selectedMonth)}.
+                              </td>
+                            </tr>
+                          ) : (
+                            currentPegawaiTerlambat.map((t: any, idx: number) => (
+                              <tr key={`${t.id}-${idx}`} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                <td className="py-2.5 px-3 font-mono font-bold text-slate-700 dark:text-slate-300">{t.tanggal_str}</td>
+                                <td className="py-2.5 px-3 font-mono text-slate-500">{t.jam_jadwal}</td>
+                                <td className="py-2.5 px-3 font-mono font-bold text-slate-900 dark:text-white">{t.jam_aktual}</td>
+                                <td className="py-2.5 px-3 font-mono font-bold text-rose-600 dark:text-rose-400 text-right">{t.durasi_label}</td>
+                                <td className="py-2.5 px-3 font-mono text-slate-500 text-center">{t.shift}</td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {currentPegawaiPulangAwal.length > 0 && (
+                    <div className="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+                      <div className="px-4 py-2.5 bg-orange-50 dark:bg-orange-950/20 border-b border-slate-200 dark:border-slate-800 text-xs font-bold text-orange-700 dark:text-orange-400">
+                        Rincian Pulang Awal ({currentPegawaiPulangAwal.length} kali)
+                      </div>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left text-xs">
+                          <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 uppercase font-bold border-b border-slate-200 dark:border-slate-800">
+                            <tr>
+                              <th className="py-2.5 px-3">Tanggal</th>
+                              <th className="py-2.5 px-3">Jadwal Pulang</th>
+                              <th className="py-2.5 px-3">Jam Aktual</th>
+                              <th className="py-2.5 px-3 text-right">Lebih Awal</th>
+                              <th className="py-2.5 px-3 text-center">Shift</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                            {currentPegawaiPulangAwal.map((pa: any, idx: number) => (
+                              <tr key={`${pa.id}-${idx}`} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                <td className="py-2.5 px-3 font-mono font-bold text-slate-700 dark:text-slate-300">{pa.tanggal_str}</td>
+                                <td className="py-2.5 px-3 font-mono text-slate-500">{pa.jam_jadwal}</td>
+                                <td className="py-2.5 px-3 font-mono font-bold text-slate-900 dark:text-white">{pa.jam_aktual}</td>
+                                <td className="py-2.5 px-3 font-mono font-bold text-orange-600 dark:text-orange-400 text-right">{pa.durasi_label}</td>
+                                <td className="py-2.5 px-3 font-mono text-slate-500 text-center">{pa.shift}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Konten Tab Modal: 5. OVERTIME HARIAN */}
+              {modalTab === "overtime" && (
+                <div className="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+                  <div className="px-4 py-2.5 bg-emerald-50 dark:bg-emerald-950/20 border-b border-slate-200 dark:border-slate-800 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                    Rincian Overtime Harian (&ge; 30 menit setelah jam pulang kantor)
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 uppercase font-bold border-b border-slate-200 dark:border-slate-800">
+                        <tr>
+                          <th className="py-2.5 px-3">Tanggal</th>
+                          <th className="py-2.5 px-3">Jadwal Pulang</th>
+                          <th className="py-2.5 px-3">Jam Pulang Aktual</th>
+                          <th className="py-2.5 px-3 text-right">Durasi Overtime</th>
+                          <th className="py-2.5 px-3 text-center">Shift</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                        {currentPegawaiOvertime.length === 0 ? (
+                          <tr>
+                            <td colSpan={5} className="py-8 text-center text-slate-400">
+                              Tidak ada catatan overtime harian (&ge; 30 menit) di bulan {formatMonthTitle(selectedMonth)}.
+                            </td>
+                          </tr>
+                        ) : (
+                          currentPegawaiOvertime.map((o: any, idx: number) => (
+                            <tr key={`${o.id}-${idx}`} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                              <td className="py-2.5 px-3 font-mono font-bold text-slate-700 dark:text-slate-300">{o.tanggal_str}</td>
+                              <td className="py-2.5 px-3 font-mono text-slate-500">{o.jam_jadwal}</td>
+                              <td className="py-2.5 px-3 font-mono font-bold text-slate-900 dark:text-white">{o.jam_aktual}</td>
+                              <td className="py-2.5 px-3 font-mono font-bold text-emerald-600 dark:text-emerald-400 text-right">{o.durasi_label}</td>
+                              <td className="py-2.5 px-3 font-mono text-slate-500 text-center">{o.shift}</td>
                             </tr>
                           ))
                         )}
