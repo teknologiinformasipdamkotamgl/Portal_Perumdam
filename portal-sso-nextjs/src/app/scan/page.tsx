@@ -6,7 +6,7 @@ import {
   ArrowLeft, Camera, QrCode, Search, ShieldCheck, Car, Clock, 
   CheckCircle2, AlertTriangle, AlertCircle, RefreshCw, LogOut, 
   LogIn, User, ArrowRight, Shield, Sparkles, Building2, Calendar, 
-  HelpCircle, StopCircle, SwitchCamera
+  HelpCircle, StopCircle, SwitchCamera, X
 } from "lucide-react";
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -548,11 +548,47 @@ export default function PosScanPage() {
               </div>
             )}
 
-            {/* HASIL SCAN / HASIL LOOKUP PEGAWAI */}
-            {pegawai ? (
-              <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-xl backdrop-blur-md space-y-6">
-                {/* Header Profil Pegawai Terpilih */}
-                <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 pb-5 border-b border-slate-800">
+            {/* Ready State di area utama */}
+            <div className="bg-slate-900/40 border border-dashed border-slate-800 rounded-3xl p-10 text-center space-y-3">
+              <QrCode size={40} className="text-slate-600 mx-auto" />
+              <h4 className="text-sm font-bold text-slate-400">Siap Menerima Scan QR Code</h4>
+              <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                Arahkan QR ID Pegawai ke kamera atau ketik NIK pegawai pada kolom pencarian di atas untuk memulai verifikasi.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* MODAL POPUP HASIL SCAN / LOOKUP PEGAWAI */}
+        {pegawai && (
+          <div
+            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+            onClick={() => {
+              if (!processingAction) {
+                setPegawai(null);
+                setKeperluanPribadi("");
+              }
+            }}
+          >
+            <div
+              className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-slate-900 border border-slate-700/80 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-6 my-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                disabled={processingAction}
+                onClick={() => {
+                  setPegawai(null);
+                  setKeperluanPribadi("");
+                }}
+                title="Tutup"
+                className="absolute top-4 right-4 p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+              >
+                <X size={18} />
+              </button>
+
+              {/* Header Profil Pegawai Terpilih */}
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 pb-5 border-b border-slate-800 pr-8">
                   <div className="w-16 h-16 rounded-2xl bg-slate-800 border border-slate-700 overflow-hidden flex items-center justify-center shrink-0 shadow-md">
                     {pegawai.foto ? (
                       <img
@@ -823,16 +859,7 @@ export default function PosScanPage() {
                     )}
                   </div>
                 )}
-              </div>
-            ) : (
-              <div className="bg-slate-900/40 border border-dashed border-slate-800 rounded-3xl p-10 text-center space-y-3">
-                <QrCode size={40} className="text-slate-600 mx-auto" />
-                <h4 className="text-sm font-bold text-slate-400">Siap Menerima Scan QR Code</h4>
-                <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                  Arahkan QR ID Pegawai ke kamera atau ketik NIK pegawai pada kolom pencarian di atas untuk memulai verifikasi.
-                </p>
-              </div>
-            )}
+            </div>
           </div>
         )}
 
