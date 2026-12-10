@@ -156,6 +156,64 @@ export default function LaporanTugasClient({
     return `${h} jam ${rem} mnt`;
   };
 
+  // Badge pembanding AKTUAL (POS) vs RENCANA (Terlambat, Overtime, Selesai Awal)
+  const renderTimingBadges = (item: any, kind: "lembur" | "dinas" | "pribadi") => {
+    const telat = item?.telat_mulai_menit;
+    const selisihSelesai = item?.selisih_selesai_menit;
+    if (telat === null && selisihSelesai === null) return null;
+
+    const badges: React.ReactNode[] = [];
+    if (typeof telat === "number" && telat > 0) {
+      badges.push(
+        <span
+          key="telat"
+          className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
+        >
+          Terlambat +{telat} mnt
+        </span>
+      );
+    }
+
+    if (typeof selisihSelesai === "number") {
+      if (selisihSelesai > 0) {
+        badges.push(
+          <span
+            key="over"
+            className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold border ${
+              kind === "pribadi"
+                ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20"
+                : "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20"
+            }`}
+          >
+            {kind === "pribadi" ? `Telat Kembali +${selisihSelesai} mnt` : `Overtime +${selisihSelesai} mnt`}
+          </span>
+        );
+      } else if (selisihSelesai < 0) {
+        badges.push(
+          <span
+            key="awal"
+            className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
+          >
+            {kind === "pribadi" ? `Kembali Awal ${Math.abs(selisihSelesai)} mnt` : `Selesai Awal ${Math.abs(selisihSelesai)} mnt`}
+          </span>
+        );
+      }
+    }
+
+    if (badges.length === 0 && (typeof telat === "number" || typeof selisihSelesai === "number")) {
+      badges.push(
+        <span
+          key="ontime"
+          className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+        >
+          Tepat Waktu
+        </span>
+      );
+    }
+
+    return badges.length > 0 ? <div className="flex flex-wrap gap-1 mt-1 font-sans">{badges}</div> : null;
+  };
+
   // Export to CSV
   const handleExportCSV = () => {
     let csvContent = "\uFEFF"; // UTF-8 BOM
@@ -720,7 +778,8 @@ export default function LaporanTugasClient({
                             )}
                           </td>
                           <td className="py-3 px-4 font-mono font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
-                            {item.durasi_label}
+                            <div>{item.durasi_label}</div>
+                            {renderTimingBadges(item, "lembur")}
                           </td>
                           <td className="py-3 px-4 text-slate-500 whitespace-nowrap">
                             <div>{item.nama_pemberi_tugas}</div>
@@ -870,7 +929,8 @@ export default function LaporanTugasClient({
                             )}
                           </td>
                           <td className="py-3 px-4 font-mono font-bold text-sky-600 dark:text-sky-400 whitespace-nowrap">
-                            {item.durasi_label}
+                            <div>{item.durasi_label}</div>
+                            {renderTimingBadges(item, "dinas")}
                           </td>
                           <td className="py-3 px-4 text-slate-500 whitespace-nowrap">
                             <div>{item.nama_atasan}</div>
@@ -1020,7 +1080,8 @@ export default function LaporanTugasClient({
                             )}
                           </td>
                           <td className="py-3 px-4 font-mono font-bold text-purple-600 dark:text-purple-400 whitespace-nowrap">
-                            {item.durasi_label}
+                            <div>{item.durasi_label}</div>
+                            {renderTimingBadges(item, "pribadi")}
                           </td>
                           <td className="py-3 px-4 text-slate-500 whitespace-nowrap">
                             <div>{item.nama_atasan}</div>
@@ -1283,7 +1344,7 @@ export default function LaporanTugasClient({
       {/* ============================================================ */}
       {modalPegawai && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-4xl shadow-2xl overflow-hidden my-auto">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-5xl shadow-2xl overflow-hidden my-auto">
             {/* Header Modal */}
             <div className="px-6 py-5 bg-gradient-to-r from-slate-900 via-slate-850 to-indigo-950 text-white border-b border-slate-800 flex items-start justify-between">
               <div className="flex items-center gap-3.5">
@@ -1527,7 +1588,8 @@ export default function LaporanTugasClient({
                                 )}
                               </td>
                               <td className="py-2.5 px-3 font-mono font-bold text-emerald-600 dark:text-emerald-400 text-right whitespace-nowrap">
-                                {l.durasi_label}
+                                <div>{l.durasi_label}</div>
+                                <div className="flex justify-end">{renderTimingBadges(l, "lembur")}</div>
                               </td>
                               <td className="py-2.5 px-3 text-slate-500 whitespace-nowrap">
                                 <div>{l.nama_pemberi_tugas}</div>
@@ -1596,7 +1658,8 @@ export default function LaporanTugasClient({
                                 )}
                               </td>
                               <td className="py-2.5 px-3 font-mono font-bold text-sky-600 dark:text-sky-400 text-right whitespace-nowrap">
-                                {d.durasi_label}
+                                <div>{d.durasi_label}</div>
+                                <div className="flex justify-end">{renderTimingBadges(d, "dinas")}</div>
                               </td>
                               <td className="py-2.5 px-3 text-slate-500 whitespace-nowrap">
                                 <div>{d.nama_atasan}</div>
@@ -1665,7 +1728,8 @@ export default function LaporanTugasClient({
                                 )}
                               </td>
                               <td className="py-2.5 px-3 font-mono font-bold text-purple-600 dark:text-purple-400 text-right whitespace-nowrap">
-                                {p.durasi_label}
+                                <div>{p.durasi_label}</div>
+                                <div className="flex justify-end">{renderTimingBadges(p, "pribadi")}</div>
                               </td>
                               <td className="py-2.5 px-3 text-slate-500 whitespace-nowrap">
                                 <div>{p.nama_atasan}</div>

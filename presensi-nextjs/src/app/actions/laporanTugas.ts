@@ -46,6 +46,18 @@ function toMenit(hhmm: string | null): number | null {
   return h * 60 + m;
 }
 
+// Helper hitung selisih bertanda (menit): positif = lebih lambat/lebih lama dari rencana, negatif = lebih awal
+function selisihMenit(rencanaStr?: string | null, aktualStr?: string | null): number | null {
+  if (!rencanaStr || !aktualStr) return null;
+  const r = toMenit(String(rencanaStr).trim());
+  const a = toMenit(String(aktualStr).trim());
+  if (r === null || a === null) return null;
+  let diff = a - r;
+  if (diff < -720) diff += 1440;
+  if (diff > 720) diff -= 1440;
+  return diff;
+}
+
 export type LaporanFilterOptions = {
   month: string; // Format YYYY-MM (e.g. 2026-11)
   bagian?: string;
@@ -149,6 +161,8 @@ export async function getLaporanTugasData(options: LaporanFilterOptions) {
       const p = pegawaiMap.get(l.id_pegawai);
       const atasan = pemberiMap.get(l.id_pemberi_tugas);
       const durasiMenit = hitungMenit(l.jam_mulai_aktual, l.jam_selesai_aktual);
+      const telatMulai = selisihMenit(l.jam_mulai, l.jam_mulai_aktual);
+      const selisihSelesai = selisihMenit(l.jam_selesai, l.jam_selesai_aktual);
 
       return {
         id: l.id,
@@ -164,6 +178,8 @@ export async function getLaporanTugasData(options: LaporanFilterOptions) {
         jam_selesai_aktual: l.jam_selesai_aktual,
         durasi_menit: durasiMenit,
         durasi_label: formatDurasi(durasiMenit),
+        telat_mulai_menit: telatMulai,
+        selisih_selesai_menit: selisihSelesai,
         keterangan: l.keterangan,
         status: l.status,
         petugas_scan: l.petugas_scan || "-",
@@ -196,6 +212,8 @@ export async function getLaporanTugasData(options: LaporanFilterOptions) {
       const p = pegawaiMap.get(d.id_pegawai);
       const atasan = d.id_atasan ? atasanIjinMap.get(d.id_atasan) : null;
       const durasiMenit = hitungMenit(d.jam_keluar_aktual, d.jam_masuk_aktual);
+      const telatMulai = selisihMenit(d.jam_keluar, d.jam_keluar_aktual);
+      const selisihSelesai = selisihMenit(d.jam_masuk, d.jam_masuk_aktual);
 
       return {
         id: d.id,
@@ -211,6 +229,8 @@ export async function getLaporanTugasData(options: LaporanFilterOptions) {
         jam_masuk_aktual: d.jam_masuk_aktual,
         durasi_menit: durasiMenit,
         durasi_label: formatDurasi(durasiMenit),
+        telat_mulai_menit: telatMulai,
+        selisih_selesai_menit: selisihSelesai,
         keterangan: d.keterangan, // 'dinas luar' | 'pribadi' | dll
         keperluan: d.keperluan || "-",
         status: d.status,
