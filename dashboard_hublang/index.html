@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard Hublang - Perumda Air Minum Kota Magelang</title>
+  <title>Dashboard Hubungan Langganan - Perumda Air Minum Kota Magelang</title>
   <link rel="icon" type="image/png" href="assets/img/logo_pdam.png">
   
   <!-- Google Fonts: Inter -->
@@ -56,7 +56,7 @@
   </script>
 
   <!-- Custom CSS Kiosk -->
-  <link rel="stylesheet" href="assets/css/custom.css?v=20261208">
+  <link rel="stylesheet" href="assets/css/custom.css?v=20261214">
   <style>
     /* Styling tabel khas pasang baru (biru) & tutup total (rose) */
     .table-pasang-baru thead th {
@@ -127,7 +127,7 @@
       </div>
       <div>
         <div class="flex items-center space-x-1.5 sm:space-x-2">
-          <h1 class="text-sm sm:text-lg font-black tracking-tight text-white leading-tight">DASHBOARD HUBLANG</h1>
+          <h1 class="text-xs sm:text-sm xl:text-base font-black tracking-tight text-white leading-tight whitespace-nowrap">DASHBOARD HUBUNGAN LANGGANAN</h1>
           <span id="dbStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse-live shrink-0" title="SIMPADU Live"></span>
         </div>
         <p class="text-[11px] text-slate-400 leading-none hidden sm:block mt-0.5">Perumda Air Minum Kota Magelang</p>
@@ -344,7 +344,7 @@
                   </svg>
                 </div>
                 <div>
-                  <h2 class="text-sm sm:text-base font-black text-white tracking-wide uppercase">REKAPITULASI REALISASI LAYANAN HUBLANG</h2>
+                  <h2 class="text-sm sm:text-base font-black text-white tracking-wide uppercase">REKAPITULASI REALISASI LAYANAN HUBUNGAN LANGGANAN</h2>
                   <p class="text-[11px] text-slate-400">Rangkuman seluruh permohonan & realisasi layanan pelanggan SIMPADU</p>
                 </div>
               </div>
@@ -452,7 +452,7 @@
                   <div class="flex items-center justify-between gap-2 mb-2 shrink-0">
                     <div class="flex items-center space-x-2">
                       <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                      <span class="text-xs sm:text-sm font-bold text-white uppercase tracking-wider">Permohonan Laporan Kerusakan</span>
+                      <span class="text-xs sm:text-sm font-bold text-white uppercase tracking-wider">LAPORAN PENGADUAN PELANGGAN</span>
                     </div>
                     <span id="rekapLkSummaryBadge" class="text-xs font-semibold text-slate-300 font-mono">Total: -</span>
                   </div>
@@ -467,8 +467,8 @@
                 <div class="glass-card rounded-xl p-3 flex-1 flex flex-col justify-between min-h-0 overflow-hidden">
                   <div class="flex items-center justify-between gap-2 mb-2 shrink-0">
                     <div class="min-w-0">
-                      <span class="text-xs font-bold text-white uppercase tracking-wider block">Rincian Laporan Kerusakan</span>
-                      <span class="text-[11px] text-slate-400">Permohonan LK (SPD_LGMOHON)</span>
+                      <span class="text-xs font-bold text-white uppercase tracking-wider block">Rincian Laporan Pengaduan Pelanggan</span>
+                      <span class="text-[11px] text-slate-400">Laporan Pengaduan Pelanggan (SPD_LGMOHON)</span>
                     </div>
                     <div class="flex items-center space-x-1.5 shrink-0">
                       <div class="inline-flex rounded-lg bg-slate-900/90 border border-slate-700/80 p-0.5 text-[10px] font-bold">
@@ -495,7 +495,7 @@
                       </thead>
                       <tbody id="rekapTransactionsTableBody" class="text-xs font-medium divide-y divide-slate-800/60">
                         <tr>
-                          <td colspan="6" class="text-center py-10 text-slate-500">Memuat rincian laporan kerusakan...</td>
+                          <td colspan="6" class="text-center py-10 text-slate-500">Memuat rincian laporan pengaduan pelanggan...</td>
                         </tr>
                       </tbody>
                       <tfoot id="rekapTransactionsTableFoot" class="sticky bottom-0 z-10 bg-slate-950 font-black text-xs border-t-2 border-slate-700 text-white">
@@ -1300,9 +1300,9 @@
   <!-- 2. Chart.js (Standalone) -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
   <!-- 3. Charts Lifecycle Manager -->
-  <script src="assets/js/charts.js?v=20261208"></script>
+  <script src="assets/js/charts.js?v=20261214"></script>
   <!-- 4. Kiosk & App Engine -->
-  <script src="assets/js/app.js?v=20261208"></script>
+  <script src="assets/js/app.js?v=20261214"></script>
 
 </body>
 </html>

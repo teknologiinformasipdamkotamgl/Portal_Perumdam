@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" href="assets/img/logo_pdam.png">
-  <title>Rekapitulasi Layanan Hublang - Perumda Air Minum Kota Magelang</title>
+  <title>Rekapitulasi Layanan Hubungan Langganan - Perumda Air Minum Kota Magelang</title>
   
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +30,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <!-- Custom CSS Kiosk -->
-  <link rel="stylesheet" href="assets/css/custom.css">
+  <link rel="stylesheet" href="assets/css/custom.css?v=20261214">
   
   <style>
     .custom-scrollbar::-webkit-scrollbar {
@@ -58,7 +58,7 @@
         <img src="assets/img/logo_kota_magelang.png" alt="Logo Kota Magelang" class="h-9 w-auto object-contain">
       </div>
       <div>
-        <h1 class="text-base sm:text-lg font-black tracking-tight text-white leading-tight">REKAPITULASI LAYANAN HUBLANG</h1>
+        <h1 class="text-base sm:text-lg font-black tracking-tight text-white leading-tight">REKAPITULASI LAYANAN HUBUNGAN LANGGANAN</h1>
         <p class="text-xs text-slate-400">Perumda Air Minum Kota Magelang</p>
       </div>
     </div>
@@ -211,7 +211,7 @@
         <div class="flex items-center justify-between gap-2 mb-3">
           <div class="flex items-center space-x-2">
             <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-            <span class="text-sm font-bold text-white uppercase tracking-wider">Permohonan Laporan Kerusakan</span>
+            <span class="text-sm font-bold text-white uppercase tracking-wider">LAPORAN PENGADUAN PELANGGAN</span>
           </div>
           <span id="rekapLkSummaryBadge" class="text-xs text-slate-300 font-mono">Total: -</span>
         </div>
@@ -226,8 +226,8 @@
       <div class="glass-card rounded-xl p-4 flex-1 flex flex-col justify-between overflow-hidden">
         <div class="flex items-center justify-between gap-2 mb-3 shrink-0">
           <div>
-            <span class="text-sm font-bold text-white uppercase tracking-wider block">Rincian Laporan Kerusakan</span>
-            <span class="text-xs text-slate-400">Permohonan LK (SPD_LGMOHON)</span>
+            <span class="text-sm font-bold text-white uppercase tracking-wider block">Rincian Laporan Pengaduan Pelanggan</span>
+            <span class="text-xs text-slate-400">Laporan Pengaduan Pelanggan (SPD_LGMOHON)</span>
           </div>
           <div class="flex items-center space-x-2 shrink-0">
             <div class="inline-flex rounded-lg bg-slate-900/90 border border-slate-700/80 p-0.5 text-[11px] font-bold">
@@ -254,7 +254,7 @@
             </thead>
             <tbody id="rekapTransactionsTableBody" class="text-xs font-medium divide-y divide-slate-800/60">
               <tr>
-                <td colspan="6" class="text-center py-12 text-slate-500">Memuat rincian laporan kerusakan...</td>
+                <td colspan="6" class="text-center py-12 text-slate-500">Memuat rincian laporan pengaduan pelanggan...</td>
               </tr>
             </tbody>
             <tfoot id="rekapTransactionsTableFoot" class="sticky bottom-0 z-10 bg-slate-950 font-black text-xs border-t-2 border-slate-700 text-white">
@@ -267,7 +267,7 @@
   </div>
 
   <!-- Scripts -->
-  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/charts.js?v=20261214"></script>
   <script>
     function formatNumber(num) {
       if (num === null || num === undefined || isNaN(num)) return '0';
@@ -361,7 +361,7 @@
         badge.textContent = formatNumber(lkSum.total_pelayanan) + ' LK';
         th.innerHTML = '<tr class="border-b border-slate-800 text-[10px] font-bold text-slate-400 uppercase leading-tight"><th class="py-2 px-2 text-center w-8">No</th><th class="py-2 px-2">Jenis Kerusakan</th><th class="py-2 px-2 text-right">Total<br>Permintaan</th><th class="py-2 px-2 text-right">Sudah<br>Dikerjakan</th><th class="py-2 px-2 text-right">Belum<br>Dikerjakan</th><th class="py-2 px-2 text-right">Persentase</th></tr>';
         if (!lkList.length) {
-          tb.innerHTML = '<tr><td colspan="6" class="text-center py-10 text-slate-500">Tidak ada permohonan laporan kerusakan pada periode ini</td></tr>';
+          tb.innerHTML = '<tr><td colspan="6" class="text-center py-10 text-slate-500">Tidak ada laporan pengaduan pelanggan pada periode ini</td></tr>';
           tf.innerHTML = '';
           return;
         }
@@ -392,7 +392,7 @@
       th.innerHTML = '<tr class="border-b border-slate-800 text-[11px] font-bold text-slate-400 uppercase"><th class="py-2 px-2">No. Mohon / Tgl</th><th class="py-2 px-2">Kerusakan</th><th class="py-2 px-2">Pelanggan</th><th class="py-2 px-2 text-center">Status</th></tr>';
       tf.innerHTML = '';
       if (!detailList.length) {
-        tb.innerHTML = '<tr><td colspan="4" class="text-center py-10 text-slate-500">Tidak ada detail laporan kerusakan pada periode ini</td></tr>';
+        tb.innerHTML = '<tr><td colspan="4" class="text-center py-10 text-slate-500">Tidak ada detail laporan pengaduan pelanggan pada periode ini</td></tr>';
         return;
       }
       tb.innerHTML = detailList.map(tx => {

@@ -607,7 +607,7 @@ function renderRekapKerusakanTable(res) {
       tableBody.innerHTML = `
         <tr>
           <td colspan="6" class="text-center py-8 text-slate-500 font-medium">
-            Tidak ada permohonan laporan kerusakan pada periode ini
+            Tidak ada laporan pengaduan pelanggan pada periode ini
           </td>
         </tr>`;
       if (tableFoot) tableFoot.innerHTML = '';
@@ -672,7 +672,7 @@ function renderRekapKerusakanTable(res) {
     tableBody.innerHTML = `
       <tr>
         <td colspan="4" class="text-center py-8 text-slate-500 font-medium">
-          Tidak ada detail permohonan laporan kerusakan pada periode ini
+          Tidak ada detail laporan pengaduan pelanggan pada periode ini
         </td>
       </tr>`;
     return;
